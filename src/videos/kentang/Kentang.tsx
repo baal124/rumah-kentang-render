@@ -47,7 +47,12 @@ const Inner: React.FC<{ id: number }> = ({ id }) => {
     grade: new GradeEffect(GRADES.night, GRADE_STRENGTH.night),
     grain: new GrainEffect({ amount: 0.025, cellPx: 1.5 }),
   }), [camera, scene]);
-  useEffect(() => () => fx.ink.dispose(), [fx]);
+  // Guard: during the noni->card crossfade two ShotViews mount/unmount in quick
+  // succession; on some pages fx.ink is torn down before dispose exists, which
+  // threw "fx.ink.dispose is not a function" and killed the card chunk 0 render
+  // twice (2026-12-04). Cleanup is best-effort; a missing dispose must not crash
+  // the render. Safe: render output is unaffected (dispose only frees GPU targets).
+  useEffect(() => () => fx.ink?.dispose?.(), [fx]);
   const post = useMemo(() => {
     const kids: React.JSX.Element[] = [];
     if (on.ink) kids.push(<primitive key="ink" object={fx.ink} dispose={null} />);
@@ -113,11 +118,19 @@ const PhoneOverlay: React.FC<{ f: number }> = ({ f }) => {
   const nameRevealed = f >= N10_F;
   const w = small ? 400 : 620, h = small ? 700 : 1085;
   const S = small ? 0.6 : 1;
+  // titik framing fix (2026-12-04): the big phone (620x1085) overflows the 540x960
+  // canvas — right:230 put its left edge at x=-310, so the header's left side was
+  // clipped off-screen. For titik only, scale the phone to fit fully in frame:
+  // 0.71 -> 440x770, placed at left:50 / top:90 (margin >= 34 px on every side,
+  // rotation included). Other shots keep the original geometry untouched.
+  const fit = kind === "titik";
   return (
     <AbsoluteFill style={{ opacity: vis }}>
       <div style={{
-        position: "absolute", right: small ? 36 : 230, top: small ? 1080 : 330, width: w, height: h,
-        transform: `translateX(${shake}px) rotate(${small ? 0 : 1.2}deg)`,
+        position: "absolute", width: w, height: h,
+        ...(fit ? { left: 50, top: 90 } : { right: small ? 36 : 230, top: small ? 1080 : 330 }),
+        transform: `translateX(${shake}px) rotate(${small ? 0 : 1.2}deg)${fit ? " scale(0.71)" : ""}`,
+        ...(fit ? { transformOrigin: "top left" as const } : {}),
         background: "#101318", borderRadius: 54, border: "10px solid #2c313a",
         boxShadow: "0 30px 80px rgba(0,0,0,0.65)", overflow: "hidden",
         fontFamily: "DejaVu Sans, sans-serif", color: "#e8ecf1",
@@ -181,8 +194,8 @@ const FadeAndCard: React.FC<{ f: number }> = ({ f }) => {
       {intro > 0 && <AbsoluteFill style={{ background: "#000000", opacity: intro }} />}
       {inCard && (
         <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", opacity: cardIn }}>
-          <div style={{ fontFamily: "Georgia, 'DejaVu Serif', serif", color: "#e8e2d4", fontSize: 92, letterSpacing: 14, fontWeight: "bold" }}>BERSAMBUNG…</div>
-          <div style={{ fontFamily: "DejaVu Sans, sans-serif", color: "#7d7466", fontSize: 34, marginTop: 30, letterSpacing: 4 }}>RUMAH KENTANG — PART 1</div>
+          <div style={{ fontFamily: "Georgia, 'DejaVu Serif', serif", color: "#e8e2d4", fontSize: 46, letterSpacing: 5, fontWeight: "bold" }}>BERSAMBUNG…</div>
+          <div style={{ fontFamily: "DejaVu Sans, sans-serif", color: "#7d7466", fontSize: 26, marginTop: 30, letterSpacing: 2 }}>RUMAH KENTANG — PART 1</div>
         </AbsoluteFill>
       )}
     </>
