@@ -118,19 +118,24 @@ const PhoneOverlay: React.FC<{ f: number }> = ({ f }) => {
   const nameRevealed = f >= N10_F;
   const w = small ? 400 : 620, h = small ? 700 : 1085;
   const S = small ? 0.6 : 1;
-  // titik framing fix (2026-12-04): the big phone (620x1085) overflows the 540x960
-  // canvas — right:230 put its left edge at x=-310, so the header's left side was
-  // clipped off-screen. For titik only, scale the phone to fit fully in frame:
-  // 0.71 -> 440x770, placed at left:50 / top:90 (margin >= 34 px on every side,
-  // rotation included). Other shots keep the original geometry untouched.
-  const fit = kind === "titik";
+  // Phone framing rule (bal 2026-12-04, standing rule for ALL parts): every phone
+  // display must sit FULLY inside the 540x960 canvas — no clipping on any side.
+  // The original geometry was authored as if for a 1080x1920 canvas: the big phone
+  // (620x1085 at right:230 / top:330) had its left edge at x=-310, clipping the
+  // header's left side in order, titik AND noni; the small pagar phone sat at
+  // top:1080, entirely below the 960-high canvas, so it never appeared at all.
+  // Big phone (order/titik/noni): scale 0.71 -> 440x770 at left:50 / top:90,
+  // margin >= 34 px on every side, 1,2 deg tilt kept. Small phone (pagar):
+  // scale 0.6 -> 240x420 anchored to the bottom-right foreground corner
+  // (right:36 / bottom:36), fully in frame.
+  const fit = big;
   return (
     <AbsoluteFill style={{ opacity: vis }}>
       <div style={{
         position: "absolute", width: w, height: h,
-        ...(fit ? { left: 50, top: 90 } : { right: small ? 36 : 230, top: small ? 1080 : 330 }),
-        transform: `translateX(${shake}px) rotate(${small ? 0 : 1.2}deg)${fit ? " scale(0.71)" : ""}`,
-        ...(fit ? { transformOrigin: "top left" as const } : {}),
+        ...(fit ? { left: 50, top: 90 } : { right: 36, bottom: 36 }),
+        transform: `translateX(${shake}px) rotate(${small ? 0 : 1.2}deg) scale(${fit ? 0.71 : 0.6})`,
+        transformOrigin: fit ? "top left" : "bottom right",
         background: "#101318", borderRadius: 54, border: "10px solid #2c313a",
         boxShadow: "0 30px 80px rgba(0,0,0,0.65)", overflow: "hidden",
         fontFamily: "DejaVu Sans, sans-serif", color: "#e8ecf1",
