@@ -76,6 +76,12 @@ export const bikeAt = (f: number): V3 => {
     case "pulang": return pulangPath((f - s.a) / Math.max(1, s.b - s.a));
     case "bau1": case "house1": case "bau2": return [1.2, 0, -10.5];
     case "rakaF": case "pagar": case "noni": return [1.6, 0, GATE_Z];
+    // Part 2: the bike stays parked at the gate (engine off) for the whole part
+    case "p2gate": case "p2call": case "p2phone": case "p2face": case "p2kitchen":
+    case "p2hum": case "p2window": case "p2call2": case "p2silence": case "p2voice1":
+    case "p2face2": case "p2name": case "p2wide2": case "p2call3": case "p2voice2":
+    case "p2fence": case "p2back": case "p2voice3": case "p2bike": case "p2cancel":
+    case "p2final": case "card": return [1.6, 0, GATE_Z];
     default: return [WARUNG.park[0], 0, WARUNG.park[2]];
   }
 };
@@ -149,6 +155,32 @@ export const camAt = (id: number, f: number): Cam => {
       return { pos: lerp3([4.6, 1.6, -13.2], [5.0, 1.62, -14.0], v), look: [7.5, 2.3, -16.2], fov: 40, roll: 0.006 };
     }
     case "card": return { pos: [-6.7, 2.45, -4.6], look: [3.5, 1.4, -14.5], fov: 42, roll: 0 };
+    // ---------------- Part 2 cameras (gate at GATE_Z, bike [1.6,0,-12.8], kitchen [7.44,2.45,-16.2]) ----------------
+    case "p2gate": return { pos: lerp3([-6.8, 2.5, -4.2], [-6.2, 2.3, -5.4], u), look: [3.2, 1.3, -14.2], fov: 42, roll: 0.008 };
+    case "p2call": return { pos: lerp3([-1.4, 1.5, -8.8], [-1.0, 1.45, -9.5], u), look: [1.6, 1.35, -12.6], fov: 38, roll: 0.01 };
+    case "p2phone": return { pos: lerp3([-6.2, 2.0, -6.5], [-5.8, 1.95, -7.5], u), look: [1.4, 1.1, -12.6], fov: 42, roll: 0.012 };
+    case "p2face": return { pos: lerp3([4.6, 1.5, -14.6], [4.2, 1.45, -14.0], u), look: [1.6, 1.32, -12.7], fov: 36, roll: 0.01 };
+    case "p2kitchen": return { pos: lerp3([3.4, 1.25, -4.5], [4.6, 1.5, -9.5], u), look: lerp3([7.5, 3.0, -18], [7.5, 2.3, -16.2], u), fov: 40, roll: 0.008 };
+    case "p2hum": return { pos: lerp3([4.6, 1.7, -28.0], [4.9, 1.62, -24.8], u), look: [7.5, 2.3, -16.2], fov: 40, roll: 0.008 };
+    case "p2window": return { pos: lerp3([-3.0, 3.2, -2.0], [-2.6, 2.9, -3.2], u), look: [7.5, 2.8, -16.8], fov: 44, roll: 0.008 };
+    case "p2call2": return { pos: lerp3([-2.2, 1.55, -16.8], [-1.9, 1.5, -16.0], u), look: [1.6, 1.35, -12.7], fov: 38, roll: 0.01 };
+    case "p2silence": return { pos: lerp3([-1.0, 1.45, -9.5], [-0.85, 1.44, -9.75], u), look: [1.6, 1.35, -12.6], fov: 37, roll: 0.008 };
+    case "p2voice1": return { pos: lerp3([4.9, 1.5, -10.8], [5.3, 1.55, -12.6], u), look: [7.44, 2.45, -16.2], fov: 38, roll: 0.008 };
+    case "p2face2": return { pos: lerp3([4.4, 1.52, -11.2], [4.15, 1.47, -11.7], u), look: [1.6, 1.33, -12.7], fov: 35, roll: 0.01 };
+    case "p2name": return { pos: lerp3([5.3, 1.55, -12.6], [5.6, 1.58, -13.8], u), look: [7.44, 2.45, -16.2], fov: 36, roll: 0.006 };
+    case "p2wide2": return { pos: lerp3([-7.2, 2.6, -3.5], [-6.7, 2.45, -4.6], u), look: [3.5, 1.4, -14.5], fov: 42, roll: 0.008 };
+    case "p2call3": return { pos: lerp3([-1.8, 1.5, -9.0], [-1.5, 1.47, -9.7], u), look: [1.6, 1.35, -12.6], fov: 38, roll: 0.01 };
+    case "p2voice2": return { pos: lerp3([5.0, 1.65, -25.5], [5.2, 1.6, -23.0], u), look: [7.44, 2.4, -16.2], fov: 38, roll: 0.008 };
+    case "p2fence": {
+      const jit = Math.sin(f * 2.2) * 0.008 * smooth((ur - 0.3) / 0.2) * (1 - smooth((ur - 0.8) / 0.15));
+      const p = lerp3([3.1, 1.25, -9.2], [3.3, 1.22, -9.9], u);
+      return { pos: [p[0] + jit, p[1], p[2]], look: [6.6, 1.15, -13.4], fov: 40, roll: 0.01 };
+    }
+    case "p2back": return { pos: lerp3([-2.6, 1.6, -7.6], [-2.2, 1.55, -8.4], u), look: [1.6, 1.3, -12.6], fov: 40, roll: 0.01 };
+    case "p2voice3": return { pos: lerp3([5.6, 1.58, -13.8], [5.75, 1.6, -14.6], u), look: [7.44, 2.45, -16.2], fov: 35, roll: 0.006 };
+    case "p2bike": return { pos: lerp3([-1.9, 1.6, -16.9], [-1.6, 1.55, -16.2], u), look: [1.6, 1.25, -12.9], fov: 40, roll: 0.01 };
+    case "p2cancel": return { pos: lerp3([-6.0, 2.0, -6.8], [-5.7, 1.95, -7.6], u), look: [1.4, 1.1, -12.6], fov: 42, roll: 0.012 };
+    case "p2final": return { pos: lerp3([-0.9, 1.48, -9.3], [0.6, 1.45, -10.6], u), look: [1.6, 1.34, -12.6], fov: 37, roll: 0.008 };
     default: return { pos: [-6, 2, 0], look: [0, 1, -10], fov: 42, roll: 0 };
   }
 };
@@ -159,12 +191,16 @@ const riderHead = (f: number): V3 => { const b = bikeAt(f); return [b[0], 1.35, 
 export const DOF: Dof[] = [{ f: 0, cInf: 12, focus: (f) => riderHead(f) }];
 export const dofAt = (f: number) => {
   const s = shotAt(f);
-  const close = ["bau1", "bau2", "udin1", "udin2", "udin4", "rakaW1", "rakaW2", "rakaW3", "rakaF"].includes(s.kind);
-  const cInf = close ? 10 : s.kind === "warungW" || s.kind === "estab" ? 18 : 13;
+  const close = ["bau1", "bau2", "udin1", "udin2", "udin4", "rakaW1", "rakaW2", "rakaW3", "rakaF",
+    "p2call", "p2face", "p2call2", "p2silence", "p2face2", "p2call3", "p2back", "p2final", "p2bike"].includes(s.kind);
+  const cInf = close ? 10 : s.kind === "warungW" || s.kind === "estab" || s.kind === "p2gate" || s.kind === "p2wide2" || s.kind === "p2window" ? 18 : 13;
   const focus = (ff: number): V3 => {
     switch (s.kind) {
       case "estab": return [7.5, 2.8, -17];
       case "house1": case "house2": return [7.5, 2.3, -16.2];
+      case "p2kitchen": case "p2hum": case "p2voice1": case "p2name": case "p2voice2": case "p2voice3": return [7.44, 2.45, -16.2];
+      case "p2window": case "p2gate": case "p2wide2": return [7.5, 2.8, -17];
+      case "p2fence": return [6.6, 1.15, -13.4];
       case "udin1": case "udin2": case "udin3": case "udin4": return UDIN_HEAD;
       case "rakaW1": case "rakaW2": case "rakaW3": return RAKA_HEAD;
       case "warungW": return [-6.35, 1.1, 20.0];

@@ -229,7 +229,7 @@ const TAKE_FRAMES: Record<string, { s: number; e: number }> = {};
 for (const t of LAYOUT.takes) TAKE_FRAMES[t.take] = { s: Math.round(t.start * FPS), e: Math.round(t.end * FPS) };
 const LAUGH_SF = Math.round(LAYOUT.laugh.start * FPS), LAUGH_EF = Math.round(LAYOUT.laugh.end * FPS);
 const mouthAt = (name: string, f: number): number => {
-  const d = (LIP as Record<string, { start_f: number; vals: number[] }>)[name];
+  const d = (LIP as unknown as Record<string, { start_f: number; vals: number[] }>)[name];
   if (!d) return 0;
   const i = f - d.start_f;
   return i >= 0 && i < d.vals.length ? d.vals[i] : 0;
@@ -811,7 +811,7 @@ export class World {
     this.moonHalo.scale.setScalar(2 * 900 * Math.tan(THREE.MathUtils.degToRad(15)));
     for (const m of this.clouds) m.lookAt(cam.position.x, m.position.y, cam.position.z);
     // ---- lamp flicker: the lamp by the house stutters during house1 and the noni climax ----
-    const flickerActive = kind === "house1" || (kind === "noni" && f >= LAUGH_SF);
+    const flickerActive = kind === "house1" || kind === "p2kitchen" || (kind === "noni" && f >= LAUGH_SF);
     for (const lamp of this.lamps) {
       let k = 1;
       if (lamp.flicker && flickerActive) k = (f * 7919) % 7 < 3 ? 0.15 : 0.75;
@@ -819,15 +819,26 @@ export class World {
       lamp.glow.opacity = 0.5 * k;
       lamp.pool.opacity = 0.30 * k;
     }
-    // ---- kitchen window glow: only while the laugh sounds, then dies ----
+    // ---- kitchen window glow: Part 1 = the laugh window; Part 2 = LAYOUT.glows list
+    // (hum at the kitchen, then fainter returns as Noni "comes closer") ----
     let kk = 0;
-    if (f >= LAUGH_SF && f < LAUGH_EF + 30) kk = smooth((f - LAUGH_SF) / 18) * (0.72 + 0.28 * Math.sin(f * 0.32)) * (f > LAUGH_EF ? Math.max(0, 1 - (f - LAUGH_EF) / 30) : 1);
+    const glowList: { start: number; end: number; amp?: number }[] =
+      (LAYOUT as unknown as { glows?: { start: number; end: number; amp?: number }[] }).glows ??
+      [{ start: LAYOUT.laugh.start, end: LAYOUT.laugh.end, amp: 1 }];
+    for (const g of glowList) {
+      const gs = Math.round(g.start * FPS), ge = Math.round(g.end * FPS);
+      if (f >= gs && f < ge + 30) {
+        const v = smooth((f - gs) / 18) * (0.72 + 0.28 * Math.sin(f * 0.32)) * (f > ge ? Math.max(0, 1 - (f - ge) / 30) : 1) * (g.amp ?? 1);
+        if (v > kk) kk = v;
+      }
+    }
     this.kitchenMat.color.setRGB(0.015 + 2.5 * kk, 0.02 + 1.45 * kk, 0.045 + 0.5 * kk);
     this.kitchenGlowMat2.opacity = 0.92 * kk;
     this.kitchenGlow.opacity = 0.5 * kk;
     this.kitchenSpill.opacity = 0.13 * kk;
-    // ---- headlight: OFF from the laugh on (engine killed) ----
-    const hlK = f >= LAUGH_SF ? 0 : 1;
+    // ---- headlight: Part 1 OFF from the laugh on; Part 2 engineOff=0 (dark all part) ----
+    const engineOffF = Math.round(((LAYOUT as unknown as { engineOff?: number }).engineOff ?? LAYOUT.laugh.start) * FPS);
+    const hlK = f >= engineOffF ? 0 : 1;
     this.hlLamp.color.setRGB(2.6 * hlK, 2.3 * hlK, 1.7 * hlK);
     this.hlGlow.opacity = 0.5 * hlK;
     this.hlPool.opacity = 0.26 * hlK;
@@ -837,7 +848,7 @@ export class World {
     const bp = bikeAt(f);
     let bikeVisible = true, riderVisible = true, bikeYaw = 0, wheelSpin = true;
     let riderMouth = 0;
-    if (kind === "estab" || kind === "house2") { bikeVisible = false; riderVisible = false; }
+    if (kind === "estab" || kind === "house2" || kind === "p2hum" || kind === "p2voice2") { bikeVisible = false; riderVisible = false; }
     if (warung) {
       bikeVisible = true; bikeYaw = 0.5;
       riderVisible = kind === "pulang" && ur >= 0.3;
@@ -846,6 +857,13 @@ export class World {
     if (kind === "bau1") riderMouth = mouthAt("RAK1", f);
     if (kind === "bau2") riderMouth = mouthAt("RAK2", f);
     if (kind === "rakaF") riderMouth = mouthAt("RAK6", f);
+    // Part 2: Raka on the parked bike at the gate for every dialogue shot
+    if (kind === "p2call") riderMouth = mouthAt("RAK1", f);
+    if (kind === "p2face") riderMouth = mouthAt("RAK2", f);
+    if (kind === "p2call2") riderMouth = mouthAt("RAK3", f);
+    if (kind === "p2face2") riderMouth = mouthAt("RAK4", f);
+    if (kind === "p2call3") riderMouth = mouthAt("RAK5", f);
+    if (kind === "p2back") riderMouth = mouthAt("RAK6", f);
     // idle vibration at the fence + bau2 shiver
     let vib = 0;
     if (kind === "pagar" || kind === "noni" || kind === "rakaF") vib = 0.0022 * Math.sin(f * 3.1);
