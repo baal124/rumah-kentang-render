@@ -82,6 +82,10 @@ export const bikeAt = (f: number): V3 => {
     case "p3rideN7": return pulangPath((f - s.a) / Math.max(1, s.b - s.a));
     case "p3houseN2": case "p3kitchenN3": case "p3fireN4": case "p3houseN5":
     case "p3streetN6": case "p3final": return [1.6, 0, GATE_Z];
+    case "p4gate": case "p4call": case "p4kitchen": case "p4voice1": case "p4face":
+    case "p4steps": case "p4voice2": case "p4face2": case "p4fade": case "p4thanks":
+    case "p4street": case "p4house": case "card": return [1.6, 0, GATE_Z];
+    case "p4udin": case "p4raka": return [WARUNG.park[0], 0, WARUNG.park[2]];
     case "bau1": case "house1": case "bau2": return [1.2, 0, -10.5];
     case "rakaF": case "pagar": case "noni": return [1.6, 0, GATE_Z];
     // Part 2: the bike stays parked at the gate (engine off) for the whole part
@@ -99,7 +103,7 @@ export type Light = "day" | "golden" | "night";
 export type Crowd = "march" | "fall" | "water" | "bank" | "tourists" | "none";
 export type ShotDef = { id: number; a: number; b: number; light: Light; crowd: Crowd; tau: (t: number) => number; towns?: boolean; kind: string };
 export const SHOTS: ShotDef[] = PLAN.shots.map((s, i) => ({
-  id: i + 1, a: s.f0, b: s.f1, light: "night" as Light, crowd: "none" as Crowd, tau: (t: number) => t, kind: s.id,
+  id: i + 1, a: s.f0, b: s.f1, light: (["p4udin","p4raka","p4house"].includes(s.id) ? "golden" : "night") as Light, crowd: "none" as Crowd, tau: (t: number) => t, kind: s.id,
 }));
 export const XFADE: Record<number, number> = {};
 export const FLASH_AT = -1000;
@@ -188,6 +192,21 @@ export const camAt = (id: number, f: number): Cam => {
       return { pos: lerp3(wide.pos, track.pos, k), look: lerp3(wide.look, track.look, k), fov: wide.fov + (track.fov - wide.fov) * k, roll: 0.01 };
     }
     case "p3final": return { pos: lerp3([4.6, 1.7, -28.0], [4.85, 1.64, -25.6], u), look: [7.4, 2.3, -16.2], fov: 40, roll: 0.008 };
+    // ---------------- Part 4 cameras (reuse proven Part 2/3 framings) ----------------
+    case "p4gate": return { pos: lerp3([-6.8, 2.5, -4.2], [-6.2, 2.3, -5.4], u), look: [3.2, 1.3, -14.2], fov: 42, roll: 0.008 };
+    case "p4call": return { pos: lerp3([-1.4, 1.5, -8.8], [-1.0, 1.45, -9.5], u), look: [1.6, 1.35, -12.6], fov: 38, roll: 0.01 };
+    case "p4kitchen": return { pos: lerp3([3.4, 1.25, -4.5], [4.6, 1.5, -9.5], u), look: lerp3([7.5, 3.0, -18], [7.5, 2.3, -16.2], u), fov: 40, roll: 0.008 };
+    case "p4voice1": return { pos: lerp3([4.9, 1.5, -10.8], [5.3, 1.55, -12.6], u), look: [7.44, 2.45, -16.2], fov: 38, roll: 0.008 };
+    case "p4face": return { pos: lerp3([-1.6, 1.5, -8.6], [-1.1, 1.45, -9.4], u), look: [1.6, 1.35, GATE_Z + 0.2], fov: 38, roll: 0.01 };
+    case "p4steps": return { pos: lerp3([3.1, 1.25, -9.2], [3.3, 1.22, -9.9], u), look: [6.6, 1.15, -13.4], fov: 40, roll: 0.01 };
+    case "p4voice2": return { pos: lerp3([5.3, 1.55, -12.6], [5.6, 1.58, -13.8], u), look: [7.44, 2.45, -16.2], fov: 36, roll: 0.006 };
+    case "p4face2": return { pos: lerp3([-1.8, 1.5, -9.0], [-1.5, 1.47, -9.7], u), look: [1.6, 1.35, -12.6], fov: 38, roll: 0.01 };
+    case "p4fade": return { pos: lerp3([4.6, 1.7, -28.0], [4.85, 1.64, -25.6], u), look: [7.4, 2.3, -16.2], fov: 40, roll: 0.008 };
+    case "p4thanks": return { pos: lerp3([5.0, 1.65, -25.5], [5.2, 1.6, -23.0], u), look: [7.44, 2.4, -16.2], fov: 38, roll: 0.008 };
+    case "p4street": return { pos: lerp3([-7.2, 2.6, -3.5], [-6.7, 2.45, -4.6], u), look: [3.5, 1.4, -14.5], fov: 42, roll: 0.008 };
+    case "p4udin": return { pos: lerp3([-4.6, 1.45, 22.6], [-4.9, 1.45, 22.0], u), look: [-7.35, 1.35, 19.6], fov: 42, roll: 0.008 };
+    case "p4raka": return { pos: lerp3([0.8, 1.9, 29.0], [0.6, 1.8, 28.6], u), look: [-6.2, 1.15, 20.5], fov: 43, roll: 0.008 };
+    case "p4house": return { pos: lerp3([4.6, 1.7, -28.0], [4.9, 1.62, -24.8], u), look: [7.5, 2.3, -16.2], fov: 40, roll: 0.008 };
     // ---------------- Part 2 cameras (gate at GATE_Z, bike [1.6,0,-12.8], kitchen [7.44,2.45,-16.2]) ----------------
     case "p2gate": return { pos: lerp3([-6.8, 2.5, -4.2], [-6.2, 2.3, -5.4], u), look: [3.2, 1.3, -14.2], fov: 42, roll: 0.008 };
     case "p2call": return { pos: lerp3([-1.4, 1.5, -8.8], [-1.0, 1.45, -9.5], u), look: [1.6, 1.35, -12.6], fov: 38, roll: 0.01 };
@@ -226,14 +245,17 @@ export const dofAt = (f: number) => {
   const s = shotAt(f);
   const close = ["bau1", "bau2", "udin1", "udin2", "udin4", "rakaW1", "rakaW2", "rakaW3", "rakaF",
     "p2call", "p2face", "p2call2", "p2silence", "p2face2", "p2call3", "p2back", "p2final", "p2bike",
-    "p3raka1", "p3raka2", "p3raka3", "p3raka4", "p3udin1", "p3udin2", "p3udin3", "p3udin4", "p3udin5", "p3udin6"].includes(s.kind);
+    "p3raka1", "p3raka2", "p3raka3", "p3raka4", "p3udin1", "p3udin2", "p3udin3", "p3udin4", "p3udin5", "p3udin6", "p4call", "p4face", "p4face2", "p4udin", "p4raka"].includes(s.kind);
   const cInf = close ? 10 : s.kind === "warungW" || s.kind === "estab" || s.kind === "p2gate" || s.kind === "p2wide2" || s.kind === "p2window" || s.kind === "p3warungW" ? 18 : 13;
   const focus = (ff: number): V3 => {
     switch (s.kind) {
       case "estab": return [7.5, 2.8, -17];
       case "house1": case "house2": return [7.5, 2.3, -16.2];
       case "p2kitchen": case "p2hum": case "p2voice1": case "p2name": case "p2voice2": case "p2voice3": return [7.44, 2.45, -16.2];
-      case "p3houseN2": case "p3kitchenN3": case "p3final": return [7.44, 2.45, -16.2];
+      case "p3houseN2": case "p3kitchenN3": case "p3final": case "p4kitchen": case "p4voice1": case "p4voice2": case "p4fade": case "p4thanks": case "p4house": return [7.44, 2.45, -16.2];
+      case "p4steps": return [6.6, 1.15, -13.4];
+      case "p4udin": return UDIN_HEAD;
+      case "p4raka": return RAKA_HEAD_SEATED;
       case "p3fireN4": case "p3houseN5": case "p3streetN6": return [7.5, 2.8, -17];
       case "p3raka1": case "p3raka2": return RAKA_HEAD_SEATED;
       case "p3raka3": case "p3raka4": return RAKA_HEAD;

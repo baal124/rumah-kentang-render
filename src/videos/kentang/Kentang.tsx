@@ -101,7 +101,7 @@ const LAUGH_F = Math.round(LAYOUT.laugh.start * FPS);
 // Part 3 has NO phone shots (Raka talks to Pak Udin in person) — the overlay
 // below only activates for p2phone/p2cancel kinds, which never occur here.
 // CXL_F is computed defensively: Part 3 has no N9 take.
-const N9_TAKE = LAYOUT.takes.find((t) => t.take === "N9");
+const N9_TAKE = (LAYOUT.takes as readonly {take:string;start:number;end:number}[]).find((t) => t.take === "N9");
 const CXL_F = N9_TAKE ? Math.round((N9_TAKE.start + (N9_TAKE.end - N9_TAKE.start) * 0.45) * FPS) : -1;
 
 const PhoneOverlay: React.FC<{ f: number }> = ({ f }) => {
@@ -182,7 +182,7 @@ const PhoneOverlay: React.FC<{ f: number }> = ({ f }) => {
 const FadeAndCard: React.FC<{ f: number }> = ({ f }) => {
   const cardShot = SHOTS[SHOTS.length - 1];
   // Part 3: fade to the card after NON1's line ("...kentangnya matang.") dies out
-  const non1EndF = Math.round(T("NON1").end * FPS);
+  const non1EndF = Math.round(T("N6").end * FPS);
   const fadeToCard = smooth((f - (non1EndF + Math.round(0.7 * FPS))) / (0.9 * FPS));
   const inCard = f >= cardShot.a;
   const cardIn = inCard ? smooth((f - cardShot.a) / (0.5 * FPS)) : 0;
@@ -194,8 +194,8 @@ const FadeAndCard: React.FC<{ f: number }> = ({ f }) => {
       {intro > 0 && <AbsoluteFill style={{ background: "#000000", opacity: intro }} />}
       {inCard && (
         <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", opacity: cardIn }}>
-          <div style={{ fontFamily: "Georgia, 'DejaVu Serif', serif", color: "#e8e2d4", fontSize: 46, letterSpacing: 5, fontWeight: "bold" }}>BERSAMBUNG…</div>
-          <div style={{ fontFamily: "DejaVu Sans, sans-serif", color: "#7d7466", fontSize: 26, marginTop: 30, letterSpacing: 2 }}>RUMAH KENTANG — PART 3</div>
+          <div style={{ fontFamily: "Georgia, 'DejaVu Serif', serif", color: "#e8e2d4", fontSize: 46, letterSpacing: 5, fontWeight: "bold" }}>TAMAT</div>
+          <div style={{ fontFamily: "DejaVu Sans, sans-serif", color: "#7d7466", fontSize: 26, marginTop: 30, letterSpacing: 2 }}>RUMAH KENTANG — PART 4</div>
         </AbsoluteFill>
       )}
     </>

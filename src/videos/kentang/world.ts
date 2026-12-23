@@ -405,7 +405,7 @@ const LAMPS: { x: number; z: number; flicker?: boolean }[] = [
   { x: 5.5, z: -19 }, { x: -5.5, z: -38.5 }, { x: 5.5, z: -37.5 },
 ];
 const WARUNG_SHOTS = ["warungW", "udin1", "rakaW1", "udin2", "rakaW2", "udin3", "rakaW3", "udin4",
-  "p3warungW", "p3raka1", "p3udin1", "p3udin2", "p3udin3", "p3udin4", "p3udin5", "p3udin6", "p3raka2", "p3raka3", "p3raka4"];
+  "p3warungW", "p3raka1", "p3udin1", "p3udin2", "p3udin3", "p3udin4", "p3udin5", "p3udin6", "p3raka2", "p3raka3", "p3raka4", "p4udin", "p4raka"];
 
 export class World {
   root = new THREE.Group();
@@ -897,7 +897,7 @@ export class World {
     let riderMouth = 0;
     if (kind === "estab" || kind === "house2" || kind === "p2hum" || kind === "p2voice2" ||
         kind === "p3houseN2" || kind === "p3kitchenN3" || kind === "p3fireN4" || kind === "p3houseN5" ||
-        kind === "p3streetN6" || kind === "p3final") { bikeVisible = false; riderVisible = false; }
+        kind === "p3streetN6" || kind === "p3final" || kind === "p4kitchen" || kind === "p4voice1" || kind === "p4voice2" || kind === "p4fade" || kind === "p4thanks" || kind === "p4street" || kind === "p4house" || kind === "card") { bikeVisible = false; riderVisible = false; }
     if (warung) {
       bikeVisible = true; bikeYaw = 0.5;
       riderVisible = (kind === "pulang" || kind === "p3rideN7") && ur >= 0.3;
@@ -913,6 +913,9 @@ export class World {
     if (kind === "p2face2") riderMouth = mouthAt("RAK4", f);
     if (kind === "p2call3") riderMouth = mouthAt("RAK5", f);
     if (kind === "p2back") riderMouth = mouthAt("RAK6", f);
+    if (kind === "p4call") riderMouth = mouthAt("RAK1", f);
+    if (kind === "p4face") riderMouth = mouthAt("RAK2", f);
+    if (kind === "p4face2") riderMouth = mouthAt("RAK3", f);
     // idle vibration at the fence + bau2 shiver
     let vib = 0;
     if (kind === "pagar" || kind === "noni" || kind === "rakaF") vib = 0.0022 * Math.sin(f * 3.1);
@@ -951,6 +954,8 @@ export class World {
     if (kind === "p3udin1" || kind === "p3udin3" || kind === "p3udin5") { rakaSeated = true; rakaExpr = "worried"; }
     if (kind === "p3udin2" || kind === "p3udin4") { rakaSeated = true; rakaExpr = "tense"; }
     if (kind === "p3udin6") { rakaExpr = "tense"; } // Raka sudah berdiri menghadapi Udin
+    if (kind === "p4udin") { rakaSeated = true; rakaExpr = "neutral"; }
+    if (kind === "p4raka") { rakaSeated = true; rakaMouth = mouthAt("RAK4", f); rakaExpr = "neutral"; }
     if (kind === "p3rideN7") {
       if (ur >= 0.3) rakaVisible = false;
       else {
@@ -1002,6 +1007,8 @@ export class World {
     if (kind === "p3udin4") { udinMouth = mouthAt("UDN4", f); udinExpr = "quiet"; }
     if (kind === "p3udin5") { udinMouth = mouthAt("UDN5", f); udinExpr = "grave"; }
     if (kind === "p3udin6") { udinMouth = mouthAt("UDN6", f); udinExpr = "serious"; }
+    if (kind === "p4udin") { udinMouth = mouthAt("UDN1", f); udinExpr = "serious"; }
+    if (kind === "p4raka") udinExpr = "quiet";
     if (kind === "p3warungW") udinExpr = inTake("N1", f) && takeU("N1", f) > 0.8 ? "serious" : "neutral";
     if (kind === "warungW") udinExpr = inTake("N4", f) && takeU("N4", f) > 0.68 ? "serious" : "neutral";
     udinA.mesh.visible = warung;
