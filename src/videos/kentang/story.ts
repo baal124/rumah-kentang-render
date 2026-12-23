@@ -155,7 +155,7 @@ export const camAt = (id: number, f: number): Cam => {
     case "s21_sari_ibu":
       return { pos: lerp3([60.65, 1.7, 5.5], [60.65, 1.64, 4.9], u), look: [60.65, 0.68, -1.7], fov: 48, roll: 0.007 };
     case "s22_kaki":
-      return { pos: lerp3([59.95, 1.46, 0.8], [59.8, 1.42, 0.1], u), look: [58.68, 0.7, -4.45], fov: 40, roll: 0.005 };
+      return { pos: lerp3([59.85, 1.4, 0.15], [59.72, 1.36, -0.55], u), look: [58.66, 0.62, -4.45], fov: 40, roll: 0.005 };
     case "card":
       return { pos: [2.5, 3.85, 28.0], look: [-0.3, 2.95, -13], fov: 48, roll: 0 };
     default:

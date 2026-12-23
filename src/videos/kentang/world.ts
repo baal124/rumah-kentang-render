@@ -100,42 +100,92 @@ const sawahTex = () => ctex("lamporSawah", 512, 512, (g, r) => {
   for (let i = 0; i < 5200; i++) { const c = ["#4a6e38", "#33502a", "#567c40", "#2c4526"][Math.floor(r() * 4)]; g.fillStyle = c; g.globalAlpha = 0.35 + r() * 0.4; g.fillRect(r() * 512, r() * 512, 2, 5 + r() * 8); }
   g.globalAlpha = 1;
 });
-const footShadowTex = () => ctex("lamporFeet", 256, 288, (g) => {
-  // light spilling from under the door (top edge = door) with two dark foot shadows
-  // floating in it: bright gap under each foot = they do not touch the ground.
+const footShadowTex = () => ctex("lamporFeetV2", 256, 288, (g) => {
+  // v2 (protes bal 04:25): lantai rumah gelap total. Hanya kilau bulan sangat
+  // redup merembes dari celah (atas = pintu), cepat mati ke dalam ruangan.
+  // TIDAK ada bentuk kaki / coretan terang di lantai; hanya dua bayangan
+  // gelap lembut memanjang dari bawah pintu (kaki di luar menghalangi rembesan).
   g.clearRect(0, 0, 256, 288);
   const gr = g.createLinearGradient(0, 0, 0, 288);
-  gr.addColorStop(0, "rgba(255,240,205,1)"); gr.addColorStop(0.55, "rgba(255,230,180,0.85)"); gr.addColorStop(1, "rgba(255,220,165,0.12)");
+  gr.addColorStop(0, "rgba(150,175,215,0.34)");
+  gr.addColorStop(0.35, "rgba(130,155,200,0.16)");
+  gr.addColorStop(1, "rgba(120,145,190,0)");
   g.fillStyle = gr;
-  g.beginPath(); g.moveTo(28, 0); g.lineTo(228, 0); g.lineTo(256, 288); g.lineTo(0, 288); g.closePath(); g.fill();
-  const foot = (cx: number, cy: number, s: number, flip: number) => {
-    g.fillStyle = "rgba(8,8,14,0.92)";
-    g.beginPath(); g.ellipse(cx, cy, 21 * s, 52 * s, flip * 0.10, 0, 7); g.fill();          // sole
-    g.beginPath(); g.ellipse(cx + flip * 3 * s, cy + 56 * s, 17 * s, 20 * s, flip * 0.10, 0, 7); g.fill(); // heel
-    for (let i = 0; i < 5; i++) { const tx = cx + (i - 2) * 10.5 * s * flip, ty = cy - 58 * s - (2 - Math.abs(i - 2)) * 4 * s; g.beginPath(); g.ellipse(tx, ty, (6.5 - Math.abs(i - 2) * 0.9) * s, (8.5 - Math.abs(i - 2)) * s, 0, 0, 7); g.fill(); }
-    // bright crescent under the sole — the hover gap
-    g.fillStyle = "rgba(255,244,214,0.95)";
-    g.beginPath(); g.ellipse(cx, cy + 30 * s, 24 * s, 7 * s, flip * 0.10, 0, Math.PI); g.fill();
+  g.beginPath(); g.moveTo(34, 0); g.lineTo(222, 0); g.lineTo(248, 288); g.lineTo(8, 288); g.closePath(); g.fill();
+  const streak = (cx: number, w: number) => {
+    const sg = g.createLinearGradient(0, 0, 0, 240);
+    sg.addColorStop(0, "rgba(2,3,8,0.55)"); sg.addColorStop(1, "rgba(2,3,8,0)");
+    g.fillStyle = sg;
+    g.beginPath();
+    g.moveTo(cx - w, 0); g.lineTo(cx + w, 0);
+    g.lineTo(cx + w * 1.7, 240); g.lineTo(cx - w * 1.7, 240);
+    g.closePath(); g.fill();
   };
-  foot(150, 104, 1.18, 1);
-  foot(218, 88, 1.08, -1);
+  streak(150, 17);
+  streak(198, 15);
 });
-const gapFeetTex = () => ctex("lamporGapFeet", 512, 96, (g) => {
-  // two dark foot soles suspended in the bright strip under the door: toes down,
-  // bright line beneath them — they hover, they do not touch the floor.
-  g.clearRect(0, 0, 512, 96);
-  const sole = (cx: number, s: number, flip: number) => {
-    g.fillStyle = "rgba(5,5,10,0.96)";
-    g.beginPath(); g.ellipse(cx, 34 * s, 30 * s, 30 * s, flip * 0.08, 0, 7); g.fill();
+const gapFeetTex = () => ctex("lamporGapFeetV2", 512, 160, (g) => {
+  // v2: celah bawah pintu TIPIS dan REDUP (cahaya bulan samar dari luar,
+  // bukan strip putih menyala). Dua siluet kaki besar terbaca jelas:
+  // pergelangan turun dari balik pintu, telapak + jari menghadap ke bawah,
+  // ujung kaki berhenti jauh di atas lantai dan di bawahnya masih ada
+  // rembesan cahaya redup — kaki itu MELAYANG, tidak menapak.
+  g.clearRect(0, 0, 512, 160);
+  const gr = g.createLinearGradient(0, 0, 0, 160);
+  gr.addColorStop(0, "rgba(126,150,190,0.92)");
+  gr.addColorStop(0.72, "rgba(105,128,170,0.88)");
+  gr.addColorStop(1, "rgba(88,108,148,0.82)");
+  g.fillStyle = gr; g.fillRect(0, 0, 512, 160);
+  // lantai di balik celah: pita paling bawah sedikit lebih gelap
+  g.fillStyle = "rgba(38,48,74,0.55)"; g.fillRect(0, 138, 512, 22);
+  const leg = (cx: number, s: number, flip: number) => {
+    g.fillStyle = "rgba(4,5,10,0.98)";
+    // pergelangan/betis turun dari atas (hilang di balik pintu)
+    g.beginPath();
+    g.moveTo(cx - 17 * s, -4); g.lineTo(cx + 17 * s, -4);
+    g.lineTo(cx + 13 * s, 52 * s); g.lineTo(cx - 13 * s, 52 * s);
+    g.closePath(); g.fill();
+    // telapak kaki: membulat, sisi dalam melengkung (lengkung kaki)
+    g.beginPath();
+    g.moveTo(cx - 15 * s, 44 * s);
+    g.bezierCurveTo(cx - 30 * s, 58 * s, cx - 31 * s, 88 * s, cx - 20 * s, 102 * s);
+    g.bezierCurveTo(cx - 8 * s, 114 * s, cx + 14 * s, 114 * s, cx + 23 * s, 102 * s);
+    g.bezierCurveTo(cx + 31 * s, 90 * s, cx + 27 * s, 60 * s, cx + 15 * s, 44 * s);
+    g.closePath(); g.fill();
+    // jari-jari kaki di ujung bawah telapak
     for (let i = 0; i < 5; i++) {
-      const tx = cx + (i - 2) * 13 * s * flip, ty = 66 * s - Math.abs(i - 2) * 3 * s;
-      g.beginPath(); g.ellipse(tx, ty, (8 - Math.abs(i - 2)) * s, (10 - Math.abs(i - 2) * 1.4) * s, 0, 0, 7); g.fill();
+      const tx = cx + flip * (i - 2) * 11.5 * s;
+      const ty = 110 * s + (2 - Math.abs(i - 2)) * 2.5 * s;
+      const r = (7.5 - Math.abs(i - 2) * 1.1) * s;
+      g.beginPath(); g.ellipse(tx, ty, r, r * 1.25, 0, 0, 7); g.fill();
     }
-    g.fillStyle = "rgba(255,246,220,1)";
-    g.beginPath(); g.ellipse(cx, 84 * s, 34 * s, 6 * s, 0, 0, Math.PI); g.fill(); // hover gap line
   };
-  sole(318, 1.0, 1);
-  sole(428, 0.92, -1);
+  leg(308, 1.0, 1);
+  leg(408, 0.94, -1);
+});
+const kerandaClothTex = () => ctex("lamporKerandaClothV2", 512, 256, (g, r) => {
+  // Referensi keranda mayit asli (spill/ref-keranda/): kain penutup hijau tua
+  // menjuntai menutupi rangka, lis + rumbai emas di tepi bawah, pita ornamen
+  // emas di badan kain. Tanpa kaligrafi palsu: ornamen geometris saja.
+  g.fillStyle = "#06331c"; g.fillRect(0, 0, 512, 256);
+  for (let x = 0; x < 512; x += 32) { // lipatan kain menjuntai
+    const gr = g.createLinearGradient(x, 0, x + 32, 0);
+    gr.addColorStop(0, "rgba(0,0,0,0.42)"); gr.addColorStop(0.45, "rgba(120,220,160,0.13)"); gr.addColorStop(1, "rgba(0,0,0,0.42)");
+    g.fillStyle = gr; g.fillRect(x, 0, 32, 256);
+  }
+  for (let i = 0; i < 700; i++) { g.fillStyle = `rgba(0,0,0,${0.04 + r() * 0.08})`; g.fillRect(r() * 512, r() * 256, 2 + r() * 4, 2 + r() * 4); }
+  // pita ornamen emas tengah
+  g.fillStyle = "rgba(176,138,52,0.92)"; g.fillRect(0, 92, 512, 5); g.fillRect(0, 158, 512, 5);
+  g.strokeStyle = "rgba(205,168,74,0.95)"; g.lineWidth = 4;
+  for (let x = 24; x < 512; x += 64) {
+    g.beginPath();
+    g.moveTo(x, 128); g.lineTo(x + 18, 106); g.lineTo(x + 36, 128); g.lineTo(x + 18, 150); g.closePath(); g.stroke();
+    g.beginPath(); g.arc(x + 18, 128, 5, 0, 7); g.stroke();
+  }
+  // lis emas + rumbai di tepi bawah kain
+  g.fillStyle = "#b08a34"; g.fillRect(0, 214, 512, 7);
+  g.fillStyle = "#c9a24a";
+  for (let x = 2; x < 512; x += 10) { g.beginPath(); g.moveTo(x, 221); g.lineTo(x + 5, 221); g.lineTo(x + 2.5, 252); g.closePath(); g.fill(); }
 });
 const leafTexBig = () => ctex("leafBigTex", 256, 256, (g, r) => {
   g.fillStyle = "#2c4630"; g.fillRect(0, 0, 256, 256);
@@ -686,7 +736,7 @@ export class World {
     }
     b.add(boxGeo(V(ox - 2.6, 0, wz - 0.85), V(ox - 0.2, 2.4, wz - 0.7)), M.dark); // gelap di balik pintu
     // tikar di lantai
-    const tikar = new THREE.Mesh(new THREE.PlaneGeometry(3.9, 2.3), lam("lamporTikarM", () => ({ map: tikarTex() })));
+    const tikar = new THREE.Mesh(new THREE.PlaneGeometry(3.9, 2.3), lam("lamporTikarM", () => ({ map: tikarTex(), color: "#e0b57e" })));
     tikar.rotation.x = -Math.PI / 2; tikar.position.set(IN.tikar[0], 0.015, IN.tikar[2]);
     tikar.receiveShadow = true; R.add(tikar);
     // dipan kosong (kanan, menempel dinding belakang-kanan)
@@ -694,7 +744,7 @@ export class World {
     b.add(boxGeo(V(dx - 0.55, 0.42, dz - 1.1), V(dx + 0.55, 0.52, dz + 1.1), 1.0), M.wood);
     for (const [lx, lz] of [[-0.45, -1.0], [0.45, -1.0], [-0.45, 1.0], [0.45, 1.0]] as const)
       b.add(boxGeo(V(dx + lx - 0.06, 0, dz + lz - 0.06), V(dx + lx + 0.06, 0.42, dz + lz + 0.06)), M.woodD);
-    b.add(boxGeo(V(dx - 0.5, 0.52, dz - 1.05), V(dx + 0.5, 0.62, dz + 1.05), 1.4), lam("lamporKasur", () => ({ map: clothTex(), color: "#9aa4b4" }))); // kasur tipis kosong
+    b.add(boxGeo(V(dx - 0.5, 0.52, dz - 1.05), V(dx + 0.5, 0.62, dz + 1.05), 1.4), lam("lamporKasur", () => ({ map: clothTex(), color: "#a89880" }))); // kasur tipis kosong
     b.add(boxGeo(V(dx - 0.38, 0.62, dz - 1.0), V(dx + 0.38, 0.76, dz - 0.55)), lam("lamporBantal", () => ({ map: clothTex(), color: "#d8cbb2" }))); // bantal, tak ada yang tidur
     b.add(boxGeo(V(dx - 0.55, 0.52, dz - 1.16), V(dx + 0.55, 1.05, dz - 1.06)), M.wood); // sandaran kepala
     // kendi + gelas di sudut (properti kecil, jauh dari aktor)
@@ -748,55 +798,66 @@ export class World {
     const leverTip = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 8), knobM);
     leverTip.position.set(0.635, 1.08, 0.1); this.doorPivot.add(leverTip);
     R.add(this.doorPivot);
-    // cahaya celah bawah pintu (plane di belakang celah + tumpahan di lantai + bayangan kaki)
-    this.gapGlowMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 2.15, 1.45), transparent: true, opacity: 0, depthWrite: false });
+    // cahaya celah bawah pintu v2: rembesan bulan redup saja (bukan strip
+    // putih menyala) + siluet dua kaki melayang + kilau lantai sangat tipis.
+    this.gapGlowMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.42, 0.52, 0.74), transparent: true, opacity: 0, depthWrite: false });
     const gap = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.1), this.gapGlowMat);
     gap.position.set(IN.doorX, 0.05, wz - 0.05); gap.layers.set(NOINK); R.add(gap);
     this.footMat = new THREE.MeshBasicMaterial({ map: footShadowTex(), transparent: true, opacity: 0, depthWrite: false });
-    this.footMat.color.setRGB(1.7, 1.55, 1.2);
+    this.footMat.color.setRGB(0.85, 0.95, 1.15);
     this.gapFeetMat = new THREE.MeshBasicMaterial({ map: gapFeetTex(), transparent: true, opacity: 0, depthWrite: false });
-    const gapFeet = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.17), this.gapFeetMat);
-    gapFeet.position.set(IN.doorX, 0.085, wz + 0.015); gapFeet.renderOrder = 3; gapFeet.layers.set(NOINK); R.add(gapFeet);
+    const gapFeet = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.16), this.gapFeetMat);
+    gapFeet.position.set(IN.doorX, 0.08, wz + 0.075); gapFeet.renderOrder = 3; gapFeet.layers.set(NOINK); R.add(gapFeet);
     const feet = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.35), this.footMat);
     feet.rotation.x = -Math.PI / 2; // tekstur: atas (celah) di sisi pintu (-z), bayangan kaki memanjang ke dalam
     feet.position.set(IN.doorX, 0.02, wz + 0.68); feet.renderOrder = 2; feet.layers.set(NOINK); R.add(feet);
 
-    // ---- keranda terbang: tandu ber-atap kain putih, tiang pikul panjang ----
+    // ---- keranda terbang v2: model ulang dari referensi keranda mayit asli
+    // (spill/ref-keranda/): rangka memanjang, kain penutup hijau tua menjuntai
+    // lis+rumbai emas, atap kain melengkung mengikuti bentuk jenazah, tiang
+    // sudut berfinial bola, ornamen kepala, dua tiang pikul panjang menjulur
+    // depan-belakang. TANPA atap tandu (v1 terbaca kulkas/lemari melayang).
     const K = this.keranda;
-    const kWood = lam("lamporKerandaWood", () => ({ color: "#54381e" }));
-    const kCloth = lam("lamporKerandaCloth", () => ({ map: clothTex(), color: "#f6f0e2" }));
+    const kWood = lam("lamporKerandaWood", () => ({ color: "#3d2c1c" }));
+    const kMetal = lam("lamporKerandaMetal", () => ({ color: "#6a7078" }));
+    const kCloth = lam("lamporKerandaCloth", () => ({ map: kerandaClothTex(), color: "#71876f" }));
     this.kerandaCloth = kCloth as unknown as THREE.MeshLambertMaterial;
-    const kGold = lam("lamporKerandaGold", () => ({ color: "#a07c38" }));
+    const kGold = lam("lamporKerandaGold", () => ({ color: "#8f6f2e" }));
     const addK = (geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number, rz = 0) => {
       const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.z = rz; m.castShadow = true; K.add(m); return m;
     };
-    for (const sz of [-0.46, 0.46]) {
-      const pole = addK(new THREE.CylinderGeometry(0.055, 0.055, 4.1, 8), kWood, 0, 0.5, sz);
-      pole.rotation.z = Math.PI / 2; // tiang pikul, ujung menjulur jelas di kedua sisi
-      for (const sx of [-2.05, 2.05]) addK(new THREE.SphereGeometry(0.075, 10, 8), kGold, sx, 0.5, sz);
+    // dua tiang pikul panjang di sisi rangka, menjulur jauh depan-belakang
+    for (const sz of [-0.54, 0.54]) {
+      const pole = addK(new THREE.CylinderGeometry(0.045, 0.045, 4.7, 10), kWood, 0, 0.34, sz);
+      pole.rotation.z = Math.PI / 2;
     }
-    for (const sx of [-1.0, 0, 1.0]) addK(new THREE.BoxGeometry(0.1, 0.08, 1.05), kWood, sx, 0.56, 0);
-    addK(new THREE.BoxGeometry(2.3, 0.42, 0.9), kWood, 0, 0.8, 0);                // rangka peti
-    addK(new THREE.BoxGeometry(2.38, 0.5, 0.98), kCloth, 0, 0.86, 0);             // kain putih peti
-    const lid = addK(new THREE.CylinderGeometry(0.52, 0.52, 2.3, 3, 1), kCloth, 0, 1.22, 0);
-    lid.rotation.z = Math.PI / 2; lid.rotation.y = Math.PI; lid.scale.set(1, 1, 0.62); // tutup kain melengkung (prisma)
-    for (const sz of [-0.53, 0.53]) addK(new THREE.BoxGeometry(2.34, 0.4, 0.03), kCloth, 0, 0.46, sz); // juntaian kain
-    addK(new THREE.BoxGeometry(0.12, 1.05, 0.94), kWood, -1.22, 1.15, 0);          // sandaran kepala tinggi
-    addK(new THREE.BoxGeometry(0.07, 0.9, 0.84), kCloth, -1.3, 1.12, 0);
-    for (const sx of [-1.12, 1.12]) for (const sz of [-0.48, 0.48]) {
-      addK(new THREE.CylinderGeometry(0.042, 0.042, 1.5, 8), kWood, sx, 1.32, sz); // tiang atap tandu
-      addK(new THREE.SphereGeometry(0.07, 10, 8), kGold, sx, 2.12, sz);
+    for (const sx of [-1.05, 0, 1.05]) addK(new THREE.BoxGeometry(0.09, 0.07, 1.16), kWood, sx, 0.4, 0); // palang rangka
+    addK(new THREE.BoxGeometry(2.72, 0.1, 1.08), kWood, 0, 0.47, 0);              // alas rangka
+    for (const sz of [-0.55, 0.55]) addK(new THREE.BoxGeometry(2.72, 0.07, 0.05), kMetal, 0, 0.55, sz); // lis rangka
+    // kaki + tiang sudut berfinial (referensi: tiang logam naik di 4 sudut)
+    for (const sx of [-1.3, 1.3]) for (const sz of [-0.5, 0.5]) {
+      addK(new THREE.CylinderGeometry(0.04, 0.04, 1.06, 10), kMetal, sx, 0.53, sz);
+      addK(new THREE.SphereGeometry(0.065, 12, 10), kMetal, sx, 1.1, sz);
+      addK(new THREE.CylinderGeometry(0.055, 0.055, 0.07, 10), kMetal, sx, 0.035, sz); // tapak kaki
     }
-    addK(new THREE.BoxGeometry(2.72, 0.09, 1.34), kCloth, 0, 2.06, 0);             // atap kain tandu
-    const canopyTop = addK(new THREE.CylinderGeometry(0.68, 0.68, 2.6, 3, 1), kCloth, 0, 2.18, 0);
-    canopyTop.rotation.z = Math.PI / 2; canopyTop.rotation.y = Math.PI; canopyTop.scale.set(1, 1, 0.5);
-    for (const sz of [-0.69, 0.69]) addK(new THREE.BoxGeometry(2.72, 0.22, 0.03), kCloth, 0, 1.92, sz); // renda atap
-    for (const sz of [-0.51, 0.51]) {
-      addK(new THREE.BoxGeometry(2.44, 0.09, 0.05), kWood, 0, 1.08, sz);   // lis kayu atas peti
-      addK(new THREE.BoxGeometry(2.44, 0.09, 0.05), kWood, 0, 0.62, sz);   // lis kayu bawah peti
-      for (const bx of [-0.8, 0, 0.8]) addK(new THREE.BoxGeometry(0.08, 0.52, 0.05), kWood, bx, 0.85, sz);
-      addK(new THREE.BoxGeometry(2.78, 0.07, 0.05), kWood, 0, 2.02, sz * 1.32); // lis atap tandu
+    // badan kain hijau menjuntai menutupi rangka sampai lis bawah
+    addK(new THREE.BoxGeometry(2.56, 0.58, 1.0), kCloth, 0, 0.81, 0);
+    // atap kain melengkung mengikuti jenazah (setengah silinder memanjang)
+    const lid = addK(new THREE.CylinderGeometry(0.5, 0.5, 2.56, 24, 1), kCloth, 0, 1.08, 0);
+    lid.rotation.z = Math.PI / 2; lid.scale.set(0.68, 1, 1);
+    // ujung kain landai turun di kepala+kaki (referensi penutup keranda)
+    for (const sx of [-1.34, 1.34]) {
+      const slope = addK(new THREE.BoxGeometry(0.42, 0.62, 0.98), kCloth, sx, 0.98, 0);
+      slope.rotation.z = sx < 0 ? 0.62 : -0.62;
     }
+    // ujung kepala sedikit lebih tinggi + ornamen logam melengkung (referensi)
+    const headOrn = addK(new THREE.TorusGeometry(0.3, 0.028, 8, 24, Math.PI), kMetal, -1.38, 1.02, 0);
+    headOrn.rotation.y = Math.PI / 2;
+    addK(new THREE.SphereGeometry(0.07, 12, 10), kGold, -1.38, 1.36, 0);
+    addK(new THREE.CylinderGeometry(0.025, 0.025, 0.34, 8), kMetal, -1.38, 1.18, 0);
+    // lis emas bawah kain, keliling
+    for (const sz of [-0.51, 0.51]) addK(new THREE.BoxGeometry(2.58, 0.045, 0.03), kGold, 0, 0.53, sz);
+    for (const sx of [-1.29, 1.29]) addK(new THREE.BoxGeometry(0.03, 0.045, 1.02), kGold, sx, 0.53, 0);
     K.visible = false;
     R.add(K);
     this.kerandaShadow = new THREE.Mesh(new THREE.CircleGeometry(1.35, 24),
@@ -908,7 +969,7 @@ export class World {
     (this.moon.material as THREE.SpriteMaterial).opacity = moonK;
     (this.moonHalo.material as THREE.SpriteMaterial).opacity = 0.22 * moonK;
     for (const m of this.clouds) m.lookAt(cam.position.x, m.position.y, cam.position.z);
-    this.slitMat.opacity = s.light === "night" ? 0.5 : 0;
+    this.slitMat.opacity = s.light === "night" ? 0.16 : 0;
 
     // ---- LAYOUT.glows = cahaya celah pintu (amp), LAYOUT.laugh = segmen ketukan ----
     let glowAmp = 0;
@@ -991,7 +1052,7 @@ export class World {
       case "s01_desa": break; // desa gelap, tak ada lampu, tak ada orang
       case "s02_keranda_jauh": {
         const kx = -13 + 26 * glide(ur);
-        kerandaAt(kx, 11.2 + Math.sin(ur * Math.PI) * 1.0, -31, 0, 1.55, 0.1);
+        kerandaAt(kx, 11.2 + Math.sin(ur * Math.PI) * 1.0, -31, 0, 1.85, 0.1);
         break;
       }
       case "s03_panggil":
@@ -1043,7 +1104,7 @@ export class World {
         break;
       case "s15_genting": {
         const kx = -8 + 16 * glide(ur);
-        kerandaAt(kx, 7.3, -13.6, 0, 0.98, 0.05);
+        kerandaAt(kx, 7.3, -13.6, 0, 1.3, 0.05);
         // bayangan meluncur di bidang genting depan (kemiringan atap bawah)
         shadowAt(kx * 0.94, 4.82, -11.05, 0.58 * Math.sin(Math.PI * clamp01(ur * 1.15)), 0.72, 1.1);
         break;
@@ -1060,7 +1121,7 @@ export class World {
         const a = -1.95 + 2.3 * glide(ur); // mengelilingi rumah, berhenti di sisi kanan teritisan
         const kx = Math.sin(a) * 10.6, kz = -13.2 + Math.cos(a) * 7.6;
         const ky = 8.6 - 2.7 * glide(ur);
-        kerandaAt(kx, ky, kz, Math.atan2(Math.sin(a) * 7.6, Math.cos(a) * 10.6), 1.05, 0.07);
+        kerandaAt(kx, ky, kz, Math.atan2(Math.sin(a) * 7.6, Math.cos(a) * 10.6), 1.22, 0.07);
         shadowAt(kx, 0.06, kz, 0.30, 0, 1.1);
         kentSwing = Math.sin(f * 0.5) * 0.22;
         break;
@@ -1089,7 +1150,7 @@ export class World {
         // Sari di kiri pintu, tangan kanan terangkat ke gagang (telapak design 548,184
         // -> offset dunia +0.35 x, y 1.05 pada skala 0.68; pusat kartu digeser agar
         // telapak tepat di gagang pintu x=58.96)
-        sariP = sari("reach", "empty", null, 58.52, -3.98, 0.7);
+        sariP = sari("reach", "empty", null, 58.60, -3.98, 0.7);
         gapK = 1; footK = 0.95;
         break;
       case "card": break;
@@ -1097,14 +1158,14 @@ export class World {
     }
 
     // kain keranda menangkap cahaya bulan (glow s15 dari plandata)
-    const rim = this.keranda.visible ? 0.045 + glowAmp * 0.28 : 0;
-    this.kerandaCloth.emissive.setRGB(rim * 0.85, rim * 0.92, rim * 1.15);
+    const rim = this.keranda.visible ? 0.015 + glowAmp * 0.05 : 0;
+    this.kerandaCloth.emissive.setRGB(rim * 0.5, rim * 1.1, rim * 0.7);
     // kentongan swing + door gap/feet/shake
     this.kentonganPivot.rotation.x = kentSwing;
     this.kentonganPivot.rotation.z = kentSwing * 0.35;
     const gapTotal = clamp01(gapK + glowAmp * 0.45);
-    this.gapGlowMat.opacity = gapTotal * (0.82 + 0.18 * Math.sin(f * 0.23));
-    this.footMat.opacity = clamp01(footK + glowAmp * 0.3);
+    this.gapGlowMat.opacity = gapTotal * 0.5 * (0.9 + 0.1 * Math.sin(f * 0.23));
+    this.footMat.opacity = clamp01(footK + glowAmp * 0.3) * 0.55;
     this.gapFeetMat.opacity = clamp01(footK * 1.15 + glowAmp * 0.3);
     this.doorPivot.rotation.y = doorShake;
 
