@@ -56,6 +56,7 @@ export const GATE_Z = -12.8;                          // where Raka stops on nig
 export const WARUNG = { counter: [-6.35, 1.05, 20.0] as V3, udin: [-7.35, 0, 19.6] as V3, raka: [-5.35, 0, 20.9] as V3, park: [-4.6, 0, 23.6] as V3 };
 export const UDIN_HEAD: V3 = [-7.35, 1.52, 19.6];
 export const RAKA_HEAD: V3 = [-5.35, 1.5, 20.9];
+export const RAKA_HEAD_SEATED: V3 = [-5.35, 1.24, 20.9]; // Part 3: Raka duduk di bangku warung
 
 // bike paths shared by story (camera/dof) and world (staging)
 export const ride1Z = (u: number) => 13 - 22.5 * u;          // N2 ride: z 13 -> -9.5
@@ -74,6 +75,13 @@ export const bikeAt = (f: number): V3 => {
     case "order": return [1.2, 0, orderZ(u)];
     case "titik": return [1.2, 0, titikZ((f - s.a) / Math.max(1, s.b - s.a))];
     case "pulang": return pulangPath((f - s.a) / Math.max(1, s.b - s.a));
+    // Part 3: bike parked beside the warung for all conversation shots; rides only in p3rideN7
+    case "p3warungW": case "p3raka1": case "p3udin1": case "p3udin2": case "p3udin3":
+    case "p3udin4": case "p3udin5": case "p3udin6": case "p3raka2": case "p3raka3":
+    case "p3raka4": return [WARUNG.park[0], 0, WARUNG.park[2]];
+    case "p3rideN7": return pulangPath((f - s.a) / Math.max(1, s.b - s.a));
+    case "p3houseN2": case "p3kitchenN3": case "p3fireN4": case "p3houseN5":
+    case "p3streetN6": case "p3final": return [1.6, 0, GATE_Z];
     case "bau1": case "house1": case "bau2": return [1.2, 0, -10.5];
     case "rakaF": case "pagar": case "noni": return [1.6, 0, GATE_Z];
     // Part 2: the bike stays parked at the gate (engine off) for the whole part
@@ -154,7 +162,32 @@ export const camAt = (id: number, f: number): Cam => {
       const v = glide((f - LAUGH_F) / Math.max(1, s.b - LAUGH_F));
       return { pos: lerp3([4.6, 1.6, -13.2], [5.0, 1.62, -14.0], v), look: [7.5, 2.3, -16.2], fov: 40, roll: 0.006 };
     }
-    case "card": return { pos: [-6.7, 2.45, -4.6], look: [3.5, 1.4, -14.5], fov: 42, roll: 0 };
+    case "card": return { pos: [4.9, 1.62, -24.8], look: [7.5, 2.3, -16.2], fov: 40, roll: 0 };
+    // ---------------- Part 3 cameras (warung conversation: Raka SEATED; house flashbacks) ----------------
+    case "p3warungW": return { pos: lerp3([0.8, 2.0, 29.2], [0.6, 1.9, 28.8], u), look: [-6.2, 1.05, 20.5], fov: 44, roll: 0.008 };
+    case "p3raka1": return { pos: lerp3([0.8, 1.9, 29.0], [0.6, 1.8, 28.6], u), look: [-6.2, 1.15, 20.5], fov: 43, roll: 0.008 };
+    case "p3udin1": return { pos: lerp3([-5.0, 1.6, 21.8], [-5.3, 1.58, 21.3], u), look: UDIN_HEAD, fov: 38, roll: 0.008 };
+    case "p3houseN2": return { pos: lerp3([4.6, 1.7, -28.0], [4.9, 1.62, -24.8], u), look: [7.5, 2.3, -16.2], fov: 40, roll: 0.008 };
+    case "p3udin2": return { pos: lerp3([-4.9, 1.35, 21.9], [-5.25, 1.42, 21.2], u), look: UDIN_HEAD, fov: 36, roll: 0.01 };
+    case "p3kitchenN3": return { pos: lerp3([3.4, 1.25, -4.5], [4.6, 1.5, -9.5], u), look: lerp3([7.5, 3.0, -18], [7.5, 2.3, -16.2], u), fov: 40, roll: 0.008 };
+    case "p3udin3": return { pos: lerp3([-4.7, 1.7, 22.3], [-5.35, 1.6, 21.1], u), look: [-7.35, 1.4, 19.6], fov: 40, roll: 0.008 };
+    case "p3fireN4": return { pos: lerp3([-3.0, 3.2, -2.0], [-2.6, 2.9, -3.2], u), look: [7.5, 2.8, -16.8], fov: 44, roll: 0.008 };
+    case "p3udin4": return { pos: lerp3([-5.0, 1.6, 21.8], [-5.3, 1.58, 21.3], u), look: UDIN_HEAD, fov: 37, roll: 0.006 };
+    case "p3houseN5": return { pos: lerp3([-6.8, 2.5, -4.2], [-6.2, 2.3, -5.4], u), look: [3.2, 1.3, -14.2], fov: 42, roll: 0.008 };
+    case "p3raka2": return { pos: lerp3([-2.9, 1.26, 23.2], [-2.7, 1.24, 22.9], u), look: [-5.35, 0.97, 20.9], fov: 36, roll: 0.008 };
+    case "p3udin5": return { pos: lerp3([-4.8, 1.4, 22.0], [-5.15, 1.45, 21.3], u), look: UDIN_HEAD, fov: 37, roll: 0.01 };
+    case "p3streetN6": return { pos: lerp3([-7.2, 2.6, -3.5], [-6.7, 2.45, -4.6], u), look: [3.5, 1.4, -14.5], fov: 42, roll: 0.008 };
+    case "p3raka3": return { pos: lerp3([0.8, 1.6, 29.0], [0.6, 1.55, 28.6], u), look: [-6.2, 1.25, 20.5], fov: 43, roll: 0.008 };
+    case "p3udin6": return { pos: lerp3([-5.1, 1.62, 21.7], [-5.4, 1.6, 21.2], u), look: UDIN_HEAD, fov: 38, roll: 0.008 };
+    case "p3raka4": return { pos: lerp3([-2.6, 1.45, 24.6], [-2.4, 1.43, 24.2], u), look: [-4.8, 1.45, 20.9], fov: 37, roll: 0.008 };
+    case "p3rideN7": {
+      const wide: Cam = { pos: [2.2, 2.2, 28.2], look: [-6.6, 1.1, 20.3], fov: 44, roll: 0.008 };
+      const bp = pulangPath(ur);
+      const track: Cam = { pos: [bp[0] + 5.5, 2.1, bp[2] + 5.5], look: [bp[0], 1.0, bp[2]], fov: 42, roll: 0.012 };
+      const k = smooth((ur - 0.3) / 0.18);
+      return { pos: lerp3(wide.pos, track.pos, k), look: lerp3(wide.look, track.look, k), fov: wide.fov + (track.fov - wide.fov) * k, roll: 0.01 };
+    }
+    case "p3final": return { pos: lerp3([4.6, 1.7, -28.0], [4.85, 1.64, -25.6], u), look: [7.4, 2.3, -16.2], fov: 40, roll: 0.008 };
     // ---------------- Part 2 cameras (gate at GATE_Z, bike [1.6,0,-12.8], kitchen [7.44,2.45,-16.2]) ----------------
     case "p2gate": return { pos: lerp3([-6.8, 2.5, -4.2], [-6.2, 2.3, -5.4], u), look: [3.2, 1.3, -14.2], fov: 42, roll: 0.008 };
     case "p2call": return { pos: lerp3([-1.4, 1.5, -8.8], [-1.0, 1.45, -9.5], u), look: [1.6, 1.35, -12.6], fov: 38, roll: 0.01 };
@@ -192,13 +225,20 @@ export const DOF: Dof[] = [{ f: 0, cInf: 12, focus: (f) => riderHead(f) }];
 export const dofAt = (f: number) => {
   const s = shotAt(f);
   const close = ["bau1", "bau2", "udin1", "udin2", "udin4", "rakaW1", "rakaW2", "rakaW3", "rakaF",
-    "p2call", "p2face", "p2call2", "p2silence", "p2face2", "p2call3", "p2back", "p2final", "p2bike"].includes(s.kind);
-  const cInf = close ? 10 : s.kind === "warungW" || s.kind === "estab" || s.kind === "p2gate" || s.kind === "p2wide2" || s.kind === "p2window" ? 18 : 13;
+    "p2call", "p2face", "p2call2", "p2silence", "p2face2", "p2call3", "p2back", "p2final", "p2bike",
+    "p3raka1", "p3raka2", "p3raka3", "p3raka4", "p3udin1", "p3udin2", "p3udin3", "p3udin4", "p3udin5", "p3udin6"].includes(s.kind);
+  const cInf = close ? 10 : s.kind === "warungW" || s.kind === "estab" || s.kind === "p2gate" || s.kind === "p2wide2" || s.kind === "p2window" || s.kind === "p3warungW" ? 18 : 13;
   const focus = (ff: number): V3 => {
     switch (s.kind) {
       case "estab": return [7.5, 2.8, -17];
       case "house1": case "house2": return [7.5, 2.3, -16.2];
       case "p2kitchen": case "p2hum": case "p2voice1": case "p2name": case "p2voice2": case "p2voice3": return [7.44, 2.45, -16.2];
+      case "p3houseN2": case "p3kitchenN3": case "p3final": return [7.44, 2.45, -16.2];
+      case "p3fireN4": case "p3houseN5": case "p3streetN6": return [7.5, 2.8, -17];
+      case "p3raka1": case "p3raka2": return RAKA_HEAD_SEATED;
+      case "p3raka3": case "p3raka4": return RAKA_HEAD;
+      case "p3udin1": case "p3udin2": case "p3udin3": case "p3udin4": case "p3udin5": case "p3udin6": return UDIN_HEAD;
+      case "p3warungW": return [-6.35, 1.1, 20.0];
       case "p2window": case "p2gate": case "p2wide2": return [7.5, 2.8, -17];
       case "p2fence": return [6.6, 1.15, -13.4];
       case "udin1": case "udin2": case "udin3": case "udin4": return UDIN_HEAD;

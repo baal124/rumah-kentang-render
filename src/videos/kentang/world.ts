@@ -304,6 +304,52 @@ const drawRakaStand = (mouth: number, blink: number, expr: RakaExpr) => (p: Pen)
   else p.line([[286, 232], [314, 231]], "#5a1e28", 5, false);
 };
 
+// ---------------- Raka SEATED on the warung bangku (front, 600x1000) — Part 3 ----------------
+// Same design space as standing; head centre y=338 -> ~1,24 m world (seated eye height).
+// Stool drawn behind the figure inside the card so it billboards with him.
+const drawRakaSeated = (mouth: number, blink: number, expr: RakaExpr) => (p: Pen) => {
+  p.ol = 10;
+  const SKIN = "#d29a6b";
+  // bangku (stool): seat plank + legs, drawn first (behind the figure)
+  p.poly([[200, 800], [230, 800], [226, 972], [196, 972]], "#382818", 8);
+  p.poly([[370, 800], [400, 800], [404, 972], [374, 972]], "#382818", 8);
+  p.poly([[182, 764], [418, 764], [424, 802], [176, 802]], "#4a3421", 9);
+  // legs seated: thighs (knees forward) then shins down to shoes on the floor
+  p.poly([[248, 742], [300, 742], [304, 846], [244, 846]], PANTS, 9);
+  p.poly([[300, 742], [352, 742], [356, 846], [304, 846]], PANTS_D, 9);
+  p.poly([[246, 842], [302, 842], [300, 950], [244, 950]], PANTS, 9);
+  p.poly([[306, 842], [358, 842], [360, 950], [308, 950]], PANTS_D, 9);
+  p.poly([[236, 948], [300, 948], [302, 976], [232, 976]], "#101114", 7);
+  p.poly([[306, 948], [366, 948], [368, 976], [304, 976]], "#101114", 7);
+  // arms resting toward the knees
+  p.line([[224, 512], [194, 642], [234, 768]], OJOL_D, 34);
+  p.line([[376, 512], [406, 642], [366, 768]], OJOL, 34);
+  p.dot(238, 778, 14, SKIN); p.dot(362, 778, 14, SKIN);
+  // torso: ojol jacket (shorter than standing — hips at the seat line)
+  p.poly([[228, 470], [372, 470], [388, 640], [380, 788], [220, 788], [212, 640]], OJOL, 11);
+  p.poly([[300, 470], [372, 470], [388, 640], [380, 788], [300, 788]], OJOL_D, 0);
+  p.poly([[216, 598], [384, 598], [386, 622], [214, 622]], "#d7dde2", 0); // reflective stripe
+  p.line([[300, 476], [300, 782]], "#0d5c2a", 6, false); // zipper
+  p.poly([[272, 466], [328, 466], [318, 506], [282, 506]], "#14532d", 7); // collar
+  // neck + head
+  p.poly([[278, 416], [322, 416], [322, 476], [278, 476]], SKIN, 0);
+  p.ell(300, 338, 76, 92, SKIN, 11);
+  p.ell(300, 266, 79, 52, "#17130f", 9, 180, 360); // hair
+  p.poly([[221, 278], [379, 278], [379, 254], [221, 254]], "#17130f", 0);
+  const browL: [number, number][] = expr === "worried" || expr === "nervous" || expr === "tense" ? [[248, 318], [282, 310]] : expr === "curious" ? [[248, 308], [282, 306]] : [[248, 314], [282, 314]];
+  const browR: [number, number][] = expr === "worried" || expr === "nervous" || expr === "tense" ? [[318, 310], [352, 318]] : expr === "curious" ? [[318, 306], [352, 308]] : [[318, 314], [352, 314]];
+  p.line(browL, "#241726", 6, false); p.line(browR, "#241726", 6, false);
+  if (blink) { p.line([[252, 338], [280, 338]], "#241726", 5, false); p.line([[320, 338], [348, 338]], "#241726", 5, false); }
+  else { p.dot(266, 338, 6); p.dot(334, 338, 6); }
+  p.line([[298, 348], [292, 372], [300, 376]], "#b57a4c", 4, false); // nose
+  if (expr === "nervous") p.ell(352, 298, 4, 7, "#9fd4ff", 2); // sweat drop
+  if (mouth === 1) p.ell(300, 402, 6, 4.5, MOUTH_C, 0);
+  else if (mouth === 2) p.ell(300, 404, 9, 8, MOUTH_C, 0);
+  else if (expr === "laugh") p.arc(300, 394, 16, 10, 20, 160, 5);
+  else if (expr === "worried" || expr === "tense") p.arc(300, 410, 11, 6, 200, 340, 5);
+  else p.line([[286, 402], [314, 401]], "#5a1e28", 5, false);
+};
+
 // ---------------- Pak Udin (front, 600x1000, older, peci + grey moustache) ----------------
 export type UdinExpr = "neutral" | "serious" | "grave" | "quiet";
 const drawUdin = (mouth: number, blink: number, expr: UdinExpr) => (p: Pen) => {
@@ -358,7 +404,8 @@ const LAMPS: { x: number; z: number; flicker?: boolean }[] = [
   { x: -5.5, z: 14 }, { x: 5.5, z: 2 }, { x: -5.5, z: -13.75, flicker: true },
   { x: 5.5, z: -19 }, { x: -5.5, z: -38.5 }, { x: 5.5, z: -37.5 },
 ];
-const WARUNG_SHOTS = ["warungW", "udin1", "rakaW1", "udin2", "rakaW2", "udin3", "rakaW3", "udin4"];
+const WARUNG_SHOTS = ["warungW", "udin1", "rakaW1", "udin2", "rakaW2", "udin3", "rakaW3", "udin4",
+  "p3warungW", "p3raka1", "p3udin1", "p3udin2", "p3udin3", "p3udin4", "p3udin5", "p3udin6", "p3raka2", "p3raka3", "p3raka4"];
 
 export class World {
   root = new THREE.Group();
@@ -844,15 +891,17 @@ export class World {
     this.hlPool.opacity = 0.26 * hlK;
 
     // ================= staging =================
-    const warung = WARUNG_SHOTS.includes(kind) || kind === "pulang";
+    const warung = WARUNG_SHOTS.includes(kind) || kind === "pulang" || kind === "p3rideN7";
     const bp = bikeAt(f);
     let bikeVisible = true, riderVisible = true, bikeYaw = 0, wheelSpin = true;
     let riderMouth = 0;
-    if (kind === "estab" || kind === "house2" || kind === "p2hum" || kind === "p2voice2") { bikeVisible = false; riderVisible = false; }
+    if (kind === "estab" || kind === "house2" || kind === "p2hum" || kind === "p2voice2" ||
+        kind === "p3houseN2" || kind === "p3kitchenN3" || kind === "p3fireN4" || kind === "p3houseN5" ||
+        kind === "p3streetN6" || kind === "p3final") { bikeVisible = false; riderVisible = false; }
     if (warung) {
       bikeVisible = true; bikeYaw = 0.5;
-      riderVisible = kind === "pulang" && ur >= 0.3;
-      if (kind === "pulang" && ur >= 0.3) bikeYaw = Math.atan2(bp[0] - WARUNG.park[0], bp[2] - WARUNG.park[2]) * 0; // bike model faces -z already
+      riderVisible = (kind === "pulang" || kind === "p3rideN7") && ur >= 0.3;
+      if ((kind === "pulang" || kind === "p3rideN7") && ur >= 0.3) bikeYaw = Math.atan2(bp[0] - WARUNG.park[0], bp[2] - WARUNG.park[2]) * 0; // bike model faces -z already
     }
     if (kind === "bau1") riderMouth = mouthAt("RAK1", f);
     if (kind === "bau2") riderMouth = mouthAt("RAK2", f);
@@ -868,11 +917,11 @@ export class World {
     let vib = 0;
     if (kind === "pagar" || kind === "noni" || kind === "rakaF") vib = 0.0022 * Math.sin(f * 3.1);
     if (kind === "bau2" && inTake("RAK2", f) && takeU("RAK2", f) < 0.3) vib = 0.006 * Math.sin(f * 2.6);
-    const bob = bikeVisible && (kind === "ride1" || kind === "order" || kind === "titik" || (kind === "pulang" && ur >= 0.3)) ? 0.004 * Math.sin(f * 2.1) : vib;
+    const bob = bikeVisible && (kind === "ride1" || kind === "order" || kind === "titik" || ((kind === "pulang" || kind === "p3rideN7") && ur >= 0.3)) ? 0.004 * Math.sin(f * 2.1) : vib;
     this.bike.visible = bikeVisible;
     this.bike.position.set(bp[0], bob, bp[2]);
     this.bike.rotation.y = bikeYaw;
-    const moving = kind === "ride1" || kind === "order" || kind === "titik" || (kind === "pulang" && ur >= 0.3);
+    const moving = kind === "ride1" || kind === "order" || kind === "titik" || ((kind === "pulang" || kind === "p3rideN7") && ur >= 0.3);
     if (wheelSpin && moving) { const spin = -f * (3.0 / 0.33) / FPS; for (const w of this.wheels) w.rotation.x = spin; }
     // rider card
     const blinkR = f % 89 < 3 ? 1 : 0;
@@ -888,6 +937,28 @@ export class World {
     const rakaA = this.raka;
     let rakaVisible = warung, rakaExpr: RakaExpr = "neutral", rakaMouth = 0;
     let rakaPos: V3 = WARUNG.raka;
+    let rakaSeated = false; // Part 3: conversation at the warung happens SEATED on the bangku
+    if (kind === "p3warungW") {
+      const wu = clamp01((f - s.a) / (3.2 * FPS));
+      rakaPos = [WARUNG.park[0] + (WARUNG.raka[0] - WARUNG.park[0]) * glide(wu), 0, WARUNG.park[2] + (WARUNG.raka[2] - WARUNG.park[2]) * glide(wu)];
+      rakaExpr = "worried";
+      rakaSeated = wu >= 1; // arrived at the bangku -> sits down for the talk
+    }
+    if (kind === "p3raka1") { rakaSeated = true; rakaMouth = mouthAt("RAK1", f); rakaExpr = "worried"; }
+    if (kind === "p3raka2") { rakaSeated = true; rakaMouth = mouthAt("RAK2", f); rakaExpr = "curious"; }
+    if (kind === "p3raka3") { rakaMouth = mouthAt("RAK3", f); rakaExpr = "tense"; } // berdiri, mantap
+    if (kind === "p3raka4") { rakaMouth = mouthAt("RAK4", f); rakaExpr = "neutral"; }
+    if (kind === "p3udin1" || kind === "p3udin3" || kind === "p3udin5") { rakaSeated = true; rakaExpr = "worried"; }
+    if (kind === "p3udin2" || kind === "p3udin4") { rakaSeated = true; rakaExpr = "tense"; }
+    if (kind === "p3udin6") { rakaExpr = "tense"; } // Raka sudah berdiri menghadapi Udin
+    if (kind === "p3rideN7") {
+      if (ur >= 0.3) rakaVisible = false;
+      else {
+        const back = clamp01((ur - 0.14) / 0.16);
+        rakaPos = [WARUNG.raka[0] + (WARUNG.park[0] - WARUNG.raka[0]) * glide(back), 0, WARUNG.raka[2] + (WARUNG.park[2] - WARUNG.raka[2]) * glide(back)];
+        rakaExpr = "neutral";
+      }
+    }
     if (kind === "warungW") {
       const wu = clamp01((f - s.a) / (3.2 * FPS));
       rakaPos = [WARUNG.park[0] + (WARUNG.raka[0] - WARUNG.park[0]) * glide(wu), 0, WARUNG.park[2] + (WARUNG.raka[2] - WARUNG.park[2]) * glide(wu)];
@@ -909,8 +980,10 @@ export class World {
     rakaA.mesh.visible = rakaVisible;
     if (rakaVisible) {
       const blinkK = (f + 31) % 97 < 3 ? 1 : 0;
-      const walkBob = (kind === "warungW" && ur < 0.24) || (kind === "pulang" && ur > 0.14 && ur < 0.3) ? Math.abs(Math.sin(f * 0.55)) * 0.03 : 0;
-      rakaA.r = this.pool.req(`raka|${rakaMouth}|${blinkK}|${rakaExpr}`, 512, 854, 512 / 600, drawRakaStand(rakaMouth, blinkK, rakaExpr));
+      const walkBob = (kind === "warungW" && ur < 0.24) || (kind === "p3warungW" && ur < 0.24) || (kind === "pulang" && ur > 0.14 && ur < 0.3) || (kind === "p3rideN7" && ur > 0.14 && ur < 0.3) ? Math.abs(Math.sin(f * 0.55)) * 0.03 : 0;
+      rakaA.r = rakaSeated
+        ? this.pool.req(`rakaS|${rakaMouth}|${blinkK}|${rakaExpr}`, 512, 854, 512 / 600, drawRakaSeated(rakaMouth, blinkK, rakaExpr))
+        : this.pool.req(`raka|${rakaMouth}|${blinkK}|${rakaExpr}`, 512, 854, 512 / 600, drawRakaStand(rakaMouth, blinkK, rakaExpr));
       rakaA.mesh.position.set(rakaPos[0], walkBob, rakaPos[2]);
       rakaA.mesh.rotation.set(0, Math.atan2(cam.position.x - rakaPos[0], cam.position.z - rakaPos[2]), 0);
       rakaA.mesh.castShadow = true;
@@ -922,6 +995,14 @@ export class World {
     if (kind === "udin2") { udinMouth = mouthAt("UDN2", f); udinExpr = "grave"; udinLean = smooth(takeU("UDN2", f) * 1.4); }
     if (kind === "udin3") { udinMouth = mouthAt("UDN3", f); udinExpr = "grave"; }
     if (kind === "udin4") { udinMouth = mouthAt("UDN4", f); udinExpr = "quiet"; }
+    // Part 3: Pak Udin tells the whole story — UDN1..UDN6 all land in his own shots
+    if (kind === "p3udin1") { udinMouth = mouthAt("UDN1", f); udinExpr = "serious"; }
+    if (kind === "p3udin2") { udinMouth = mouthAt("UDN2", f); udinExpr = "grave"; udinLean = smooth(takeU("UDN2", f) * 1.4); }
+    if (kind === "p3udin3") { udinMouth = mouthAt("UDN3", f); udinExpr = "grave"; }
+    if (kind === "p3udin4") { udinMouth = mouthAt("UDN4", f); udinExpr = "quiet"; }
+    if (kind === "p3udin5") { udinMouth = mouthAt("UDN5", f); udinExpr = "grave"; }
+    if (kind === "p3udin6") { udinMouth = mouthAt("UDN6", f); udinExpr = "serious"; }
+    if (kind === "p3warungW") udinExpr = inTake("N1", f) && takeU("N1", f) > 0.8 ? "serious" : "neutral";
     if (kind === "warungW") udinExpr = inTake("N4", f) && takeU("N4", f) > 0.68 ? "serious" : "neutral";
     udinA.mesh.visible = warung;
     if (warung) {
