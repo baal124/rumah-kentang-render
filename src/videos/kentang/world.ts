@@ -254,15 +254,18 @@ type DarPose = "stand" | "call" | "gesture" | "sit";
 const drawDarma = (mouth: number, blink: number, expr: Expr, pose: DarPose) => (p: Pen) => {
   p.ol = 10;
   if (pose === "sit") {
-    // duduk bersila di tikar: alas kaki bersilang, torso tegak
-    p.poly([[196, 918], [404, 918], [428, 972], [172, 972]], DAR_PANTS, 9);
-    p.poly([[196, 918], [300, 918], [300, 972], [172, 972]], DAR_PANTS_D, 0);
-    p.ell(238, 946, 30, 15, DAR_SKIN, 6); p.ell(362, 946, 30, 15, DAR_SKIN, 6); // telapak kaki
-    p.line([[228, 470], [196, 620], [252, 742]], DAR_SHIRT_D, 32);
-    p.line([[372, 470], [404, 620], [348, 742]], DAR_SHIRT, 32);
-    p.dot(258, 750, 14, DAR_SKIN); p.dot(342, 750, 14, DAR_SKIN);
-    p.poly([[222, 430], [378, 430], [392, 640], [384, 800], [216, 800], [208, 640]], DAR_SHIRT, 11);
-    p.poly([[300, 430], [378, 430], [392, 640], [384, 800], [300, 800]], DAR_SHIRT_D, 0);
+    // duduk bersila di tikar: alas kaki bersilang nempel tanah (sol y=975),
+    // torso memanjang sampai menimpa alas — tidak ada celah badan-kaki
+    p.poly([[188, 900], [412, 900], [444, 975], [156, 975]], "#454b59", 9);
+    p.poly([[188, 900], [300, 900], [300, 975], [156, 975]], "#343a46", 0);
+    p.line([[210, 930], [392, 962]], DAR_PANTS_D, 10, false); // lipatan kaki bersilang
+    p.line([[390, 930], [208, 962]], DAR_PANTS_D, 10, false);
+    p.ell(238, 950, 32, 16, DAR_SKIN, 6); p.ell(362, 950, 32, 16, DAR_SKIN, 6); // telapak kaki di atas alas
+    p.poly([[222, 430], [378, 430], [394, 660], [388, 928], [212, 928], [206, 660]], DAR_SHIRT, 11);
+    p.poly([[300, 430], [378, 430], [394, 660], [388, 928], [300, 928]], DAR_SHIRT_D, 0);
+    p.line([[248, 472], [210, 640], [262, 828]], DAR_SHIRT_D, 36); // lengan dari dalam bahu ke pangkuan
+    p.line([[352, 472], [390, 640], [338, 828]], DAR_SHIRT, 36);
+    p.dot(266, 836, 15, DAR_SKIN); p.dot(334, 836, 15, DAR_SKIN);
     p.poly([[266, 424], [334, 424], [322, 462], [278, 462]], DAR_SHIRT_D, 7);
     p.poly([[276, 372], [324, 372], [324, 434], [276, 434]], DAR_SKIN, 0);
     p.ell(300, 292, 74, 90, DAR_SKIN, 11);
@@ -271,28 +274,30 @@ const drawDarma = (mouth: number, blink: number, expr: Expr, pose: DarPose) => (
     face(p, 300, 292, 1, mouth, blink, expr, "#a06a42");
     return;
   }
-  p.poly([[248, 610], [292, 610], [290, 930], [246, 930]], DAR_PANTS, 9);
-  p.poly([[308, 610], [352, 610], [354, 930], [310, 930]], DAR_PANTS_D, 9);
-  p.poly([[238, 928], [296, 928], [298, 958], [234, 958]], "#3a2c1e", 7); // sandal
-  p.poly([[302, 928], [360, 928], [364, 958], [300, 958]], "#3a2c1e", 7);
-  p.line([[228, 340], [198, 472], [206, 596]], DAR_SHIRT_D, 33);
-  p.dot(207, 606, 14, DAR_SKIN);
+  // kaki: celana lebih lebar, pinggul menyambung torso, sandal sol y=975 napak tanah
+  p.poly([[240, 600], [298, 600], [296, 946], [238, 946]], DAR_PANTS, 9);
+  p.poly([[302, 600], [360, 600], [362, 946], [304, 946]], DAR_PANTS_D, 9);
+  p.poly([[232, 940], [300, 940], [304, 975], [228, 975]], "#6e4a2a", 7); // sandal cokelat terang, terbaca dari lantai
+  p.poly([[300, 940], [368, 940], [372, 975], [296, 975]], "#6e4a2a", 7);
+  p.ell(268, 952, 24, 11, DAR_SKIN, 5); p.ell(334, 952, 24, 11, DAR_SKIN, 5); // punggung kaki di sandal
+  p.poly([[228, 282], [372, 282], [388, 470], [382, 648], [218, 648], [212, 470]], DAR_SHIRT, 11);
+  p.poly([[300, 282], [372, 282], [388, 470], [382, 648], [300, 648]], DAR_SHIRT_D, 0);
+  p.line([[250, 322], [208, 472], [214, 596]], DAR_SHIRT_D, 37); // lengan dari dalam bahu
+  p.dot(215, 604, 15, DAR_SKIN);
   if (pose === "call") {
     // tangan kanan melengkung ke samping mulut, memanggil
-    p.line([[372, 340], [448, 420], [404, 268]], DAR_SHIRT, 33);
+    p.line([[350, 322], [448, 420], [404, 268]], DAR_SHIRT, 37);
     p.dot(400, 258, 15, DAR_SKIN);
   } else if (pose === "gesture") {
     // telapak terbuka ke depan (bertanya / menenangkan)
-    p.line([[372, 340], [446, 452], [452, 548]], DAR_SHIRT, 33);
+    p.line([[350, 322], [446, 452], [452, 548]], DAR_SHIRT, 37);
     p.ell(454, 566, 17, 21, DAR_SKIN, 6);
   } else {
-    p.line([[372, 340], [402, 472], [394, 596]], DAR_SHIRT, 33);
-    p.dot(393, 606, 14, DAR_SKIN);
+    p.line([[350, 322], [394, 472], [388, 596]], DAR_SHIRT, 37);
+    p.dot(387, 604, 15, DAR_SKIN);
   }
-  p.poly([[228, 300], [372, 300], [388, 470], [380, 628], [220, 628], [212, 470]], DAR_SHIRT, 11);
-  p.poly([[300, 300], [372, 300], [388, 470], [380, 628], [300, 628]], DAR_SHIRT_D, 0);
-  p.poly([[268, 294], [332, 294], [320, 334], [280, 334]], DAR_SHIRT_D, 7);
-  p.poly([[276, 244], [324, 244], [324, 304], [276, 304]], DAR_SKIN, 0);
+  p.poly([[268, 276], [332, 276], [320, 316], [280, 316]], DAR_SHIRT_D, 7);
+  p.poly([[272, 240], [328, 240], [328, 290], [272, 290]], DAR_SKIN, 0); // leher pendek lebar
   p.ell(300, 166, 75, 91, DAR_SKIN, 11);
   p.ell(300, 96, 78, 51, "#17130f", 9, 180, 360);
   p.poly([[222, 106], [378, 106], [378, 82], [222, 82]], "#17130f", 0);
@@ -312,7 +317,7 @@ type WarPose = "stand" | "call" | "point" | "hit" | "sit" | "whisper";
 const drawWarsi = (mouth: number, blink: number, expr: Expr, pose: WarPose) => (p: Pen) => {
   p.ol = 10;
   const head = (cy: number) => {
-    p.poly([[278, cy + 76], [322, cy + 76], [322, cy + 132], [278, cy + 132]], WAR_SKIN, 0);
+    p.poly([[272, cy + 70], [328, cy + 70], [328, cy + 132], [272, cy + 132]], WAR_SKIN, 0); // leher lebar
     p.ell(300, cy, 70, 86, WAR_SKIN, 11);
     p.ell(300, cy - 62, 73, 46, "#8d8578", 9, 180, 360);          // rambut uban
     p.poly([[227, cy - 52], [373, cy - 52], [373, cy - 74], [227, cy - 74]], "#8d8578", 0);
@@ -322,9 +327,10 @@ const drawWarsi = (mouth: number, blink: number, expr: Expr, pose: WarPose) => (
   };
   if (pose === "sit" || pose === "whisper") {
     // duduk bersimpuh: jarik melebar di alas, torso kebaya
-    p.poly([[210, 760], [390, 760], [436, 968], [164, 968]], WAR_JARIK, 10);
-    p.clip([[210, 760], [390, 760], [436, 968], [164, 968]], () => batikDots(p, 800, 960, 190, 420));
-    p.poly([[210, 760], [300, 760], [300, 968], [164, 968]], WAR_JARIK_D, 0);
+    p.poly([[210, 760], [390, 760], [440, 975], [160, 975]], WAR_JARIK, 10);
+    p.clip([[210, 760], [390, 760], [440, 975], [160, 975]], () => batikDots(p, 800, 968, 190, 420));
+    p.ell(238, 952, 30, 15, WAR_SKIN, 6); p.ell(362, 952, 30, 15, WAR_SKIN, 6); // kaki bersimpuh di alas
+    p.poly([[210, 760], [300, 760], [300, 975], [160, 975]], WAR_JARIK_D, 0);
     if (pose === "whisper") {
       p.line([[232, 486], [200, 628], [268, 736]], WAR_KEBAYA_D, 30);
       p.dot(274, 742, 13, WAR_SKIN);
@@ -344,36 +350,38 @@ const drawWarsi = (mouth: number, blink: number, expr: Expr, pose: WarPose) => (
     return;
   }
   // berdiri: jarik panjang sampai mata kaki
-  p.poly([[240, 596], [360, 596], [378, 936], [222, 936]], WAR_JARIK, 10);
-  p.clip([[240, 596], [360, 596], [378, 936], [222, 936]], () => batikDots(p, 640, 930, 240, 370));
-  p.poly([[240, 596], [300, 596], [300, 936], [222, 936]], WAR_JARIK_D, 0);
-  p.ell(262, 948, 27, 13, WAR_SKIN, 6); p.ell(338, 948, 27, 13, WAR_SKIN, 6);
+  p.poly([[240, 596], [360, 596], [380, 950], [220, 950]], WAR_JARIK, 10);
+  p.clip([[240, 596], [360, 596], [380, 950], [220, 950]], () => batikDots(p, 640, 944, 240, 370));
+  p.poly([[240, 596], [300, 596], [300, 950], [220, 950]], WAR_JARIK_D, 0);
+  p.poly([[244, 938], [280, 938], [280, 966], [244, 966]], WAR_SKIN, 0); // pergelangan kaki menyambung jarik-kaki
+  p.poly([[320, 938], [356, 938], [356, 966], [320, 966]], WAR_SKIN, 0);
+  p.ell(262, 962, 30, 14, WAR_SKIN, 6); p.ell(338, 962, 30, 14, WAR_SKIN, 6); // sol y=976 napak tanah
   if (pose === "point") {
-    p.line([[232, 344], [140, 392], [66, 404]], WAR_KEBAYA_D, 31); // menunjuk ke rumah: "masuk!"
+    p.line([[254, 330], [140, 392], [66, 404]], WAR_KEBAYA_D, 35); // menunjuk ke rumah: "masuk!"
     p.dot(58, 405, 13, WAR_SKIN);
     p.line([[54, 402], [28, 398]], WAR_SKIN, 10, false);
   } else {
-    p.line([[232, 344], [202, 478], [212, 598]], WAR_KEBAYA_D, 31);
+    p.line([[254, 330], [206, 478], [214, 598]], WAR_KEBAYA_D, 35);
     p.dot(213, 608, 13, WAR_SKIN);
   }
   if (pose === "call") {
-    p.line([[368, 344], [442, 424], [400, 272]], WAR_KEBAYA, 31);
+    p.line([[346, 330], [442, 424], [400, 272]], WAR_KEBAYA, 35);
     p.dot(396, 262, 14, WAR_SKIN);
   } else if (pose === "point") {
-    p.line([[368, 344], [398, 478], [388, 598]], WAR_KEBAYA, 31);
+    p.line([[346, 330], [394, 478], [386, 598]], WAR_KEBAYA, 35);
     p.dot(387, 608, 13, WAR_SKIN);
   } else if (pose === "hit") {
-    p.line([[368, 344], [452, 300], [486, 176]], WAR_KEBAYA, 31); // lengan terangkat memukul
+    p.line([[346, 330], [452, 300], [486, 176]], WAR_KEBAYA, 35); // lengan terangkat memukul
     p.dot(488, 166, 14, WAR_SKIN);
     p.line([[488, 166], [540, 84]], "#6e4a2a", 13);               // pemukul kentongan
     p.ell(544, 78, 15, 15, "#8a6238", 6);
   } else {
-    p.line([[368, 344], [398, 478], [388, 598]], WAR_KEBAYA, 31);
+    p.line([[346, 330], [394, 478], [386, 598]], WAR_KEBAYA, 35);
     p.dot(387, 608, 13, WAR_SKIN);
   }
-  p.poly([[230, 306], [370, 306], [384, 472], [378, 614], [222, 614], [216, 472]], WAR_KEBAYA, 11);
-  p.poly([[300, 306], [370, 306], [384, 472], [378, 614], [300, 614]], WAR_KEBAYA_D, 0);
-  p.line([[300, 312], [300, 608]], "#1a2c24", 6, false);
+  p.poly([[230, 288], [370, 288], [384, 472], [378, 628], [222, 628], [216, 472]], WAR_KEBAYA, 11);
+  p.poly([[300, 288], [370, 288], [384, 472], [378, 628], [300, 628]], WAR_KEBAYA_D, 0);
+  p.line([[300, 294], [300, 622]], "#1a2c24", 6, false);
   p.poly([[220, 556], [380, 556], [378, 598], [222, 598]], "#7a2e2a", 7);
   p.poly([[238, 320], [300, 470], [268, 486], [222, 360]], "#8c4a3a", 6); // selendang bahu
   head(172);
@@ -385,7 +393,7 @@ type SarPose = "play" | "stand" | "sit" | "reach";
 const drawSari = (mouth: number, blink: number, expr: Expr, pose: SarPose) => (p: Pen) => {
   p.ol = 10;
   const head = (cy: number) => {
-    p.poly([[272, cy + 78], [328, cy + 78], [328, cy + 130], [272, cy + 130]], SAR_SKIN, 0);
+    p.poly([[268, cy + 72], [332, cy + 72], [332, cy + 132], [268, cy + 132]], SAR_SKIN, 0);
     p.ell(300, cy + 6, 84, 96, "#1d1611", 10);                    // rambut sebahu (belakang)
     p.ell(300, cy, 72, 84, SAR_SKIN, 11);
     p.ell(300, cy - 56, 76, 48, "#1d1611", 9, 180, 360);          // poni
@@ -394,11 +402,11 @@ const drawSari = (mouth: number, blink: number, expr: Expr, pose: SarPose) => (p
     face(p, 300, cy + 8, 0.92, mouth, blink, expr, "#b57a4c");
   };
   if (pose === "sit") {
-    p.poly([[214, 800], [386, 800], [420, 968], [180, 968]], SAR_SKIRT, 10);
-    p.poly([[214, 800], [300, 800], [300, 968], [180, 968]], SAR_SKIRT_D, 0);
-    p.ell(244, 950, 26, 14, SAR_SKIN, 6); p.ell(356, 950, 26, 14, SAR_SKIN, 6);
-    p.line([[234, 500], [202, 636], [252, 742]], SAR_TOP_D, 29);
-    p.line([[366, 500], [398, 636], [348, 742]], SAR_TOP, 29);
+    p.poly([[214, 800], [386, 800], [424, 975], [176, 975]], SAR_SKIRT, 10);
+    p.poly([[214, 800], [300, 800], [300, 975], [176, 975]], SAR_SKIRT_D, 0);
+    p.ell(244, 954, 28, 15, SAR_SKIN, 6); p.ell(356, 954, 28, 15, SAR_SKIN, 6);
+    p.line([[234, 500], [202, 636], [252, 742]], SAR_TOP_D, 34);
+    p.line([[366, 500], [398, 636], [348, 742]], SAR_TOP, 34);
     p.dot(258, 748, 13, SAR_SKIN); p.dot(342, 748, 13, SAR_SKIN);
     p.poly([[228, 462], [372, 462], [384, 640], [378, 812], [222, 812], [216, 640]], SAR_TOP, 11);
     p.poly([[300, 462], [372, 462], [384, 640], [378, 812], [300, 812]], SAR_TOP_D, 0);
@@ -407,64 +415,108 @@ const drawSari = (mouth: number, blink: number, expr: Expr, pose: SarPose) => (p
   }
   if (pose === "play") {
     // melompat main: satu kaki menekuk, satu tangan ke atas
-    p.line([[276, 700], [262, 852], [258, 936]], SAR_SKIN, 27);
-    p.line([[324, 700], [386, 800], [340, 884]], SAR_SKIN, 27);
-    p.ell(256, 948, 27, 13, "#7a2e2a", 6); p.ell(336, 894, 25, 13, "#7a2e2a", 6);
-    p.line([[234, 386], [176, 300], [150, 196]], SAR_TOP_D, 29);
+    p.line([[276, 700], [262, 852], [258, 958]], SAR_SKIN, 34);
+    p.line([[324, 700], [386, 800], [340, 884]], SAR_SKIN, 34);
+    p.ell(256, 960, 30, 15, "#7a2e2a", 6); p.ell(336, 894, 27, 14, "#7a2e2a", 6); // satu kaki napak (sol 975), satu menekuk main
+    p.line([[254, 374], [176, 300], [150, 196]], SAR_TOP_D, 34);
     p.dot(148, 186, 13, SAR_SKIN);
-    p.line([[366, 386], [428, 486], [414, 588]], SAR_TOP, 29);
+    p.line([[346, 374], [428, 486], [414, 588]], SAR_TOP, 34);
     p.dot(412, 598, 13, SAR_SKIN);
   } else if (pose === "reach") {
     // tangan kanan terangkat lurus ke gagang pintu: telapak di (545,185) design
-    p.line([[276, 700], [268, 852], [264, 936]], SAR_SKIN, 27);
-    p.line([[324, 700], [332, 852], [336, 936]], SAR_SKIN, 27);
-    p.ell(262, 948, 27, 13, "#7a2e2a", 6); p.ell(338, 948, 27, 13, "#7a2e2a", 6);
-    p.line([[234, 386], [204, 520], [212, 636]], SAR_TOP_D, 29);
+    p.line([[276, 700], [268, 852], [264, 958]], SAR_SKIN, 34);
+    p.line([[324, 700], [332, 852], [336, 958]], SAR_SKIN, 34);
+    p.ell(262, 960, 30, 15, "#7a2e2a", 6); p.ell(338, 960, 30, 15, "#7a2e2a", 6); // sol 975 napak
+    p.line([[254, 374], [204, 520], [212, 636]], SAR_TOP_D, 34);
     p.dot(213, 646, 13, SAR_SKIN);
-    p.line([[366, 386], [462, 292], [538, 192]], SAR_TOP, 29);
+    p.line([[346, 374], [462, 292], [538, 192]], SAR_TOP, 34);
     p.ell(548, 184, 16, 19, SAR_SKIN, 6);                          // telapak di gagang
     p.line([[556, 172], [572, 158]], SAR_SKIN, 10, false);         // jari meraih
   } else {
-    p.line([[276, 700], [268, 852], [264, 936]], SAR_SKIN, 27);
-    p.line([[324, 700], [332, 852], [336, 936]], SAR_SKIN, 27);
-    p.ell(262, 948, 27, 13, "#7a2e2a", 6); p.ell(338, 948, 27, 13, "#7a2e2a", 6);
-    p.line([[234, 386], [206, 520], [214, 636]], SAR_TOP_D, 29);
-    p.line([[366, 386], [394, 520], [386, 636]], SAR_TOP, 29);
+    p.line([[276, 700], [268, 852], [264, 958]], SAR_SKIN, 34);
+    p.line([[324, 700], [332, 852], [336, 958]], SAR_SKIN, 34);
+    p.ell(262, 960, 30, 15, "#7a2e2a", 6); p.ell(338, 960, 30, 15, "#7a2e2a", 6); // sol 975 napak
+    p.line([[254, 374], [206, 520], [214, 636]], SAR_TOP_D, 34);
+    p.line([[346, 374], [394, 520], [386, 636]], SAR_TOP, 34);
     p.dot(215, 646, 13, SAR_SKIN); p.dot(385, 646, 13, SAR_SKIN);
   }
-  p.poly([[232, 348], [368, 348], [382, 520], [376, 640], [224, 640], [218, 520]], SAR_TOP, 11);
-  p.poly([[300, 348], [368, 348], [382, 520], [376, 640], [300, 640]], SAR_TOP_D, 0);
+  p.poly([[232, 330], [368, 330], [382, 520], [376, 652], [224, 652], [218, 520]], SAR_TOP, 11);
+  p.poly([[300, 330], [368, 330], [382, 520], [376, 652], [300, 652]], SAR_TOP_D, 0);
   p.poly([[224, 632], [376, 632], [408, 764], [192, 764]], SAR_SKIRT, 10);
   p.poly([[224, 632], [300, 632], [300, 764], [192, 764]], SAR_SKIRT_D, 0);
   head(212);
 };
 
 // ---- tidur di lantai (kartu lebar 1000x400, kepala kiri, selimut) ----
+// Revisi2 (bal 21:03, lingkaran hijau): tidur MIRING menyamping seperti
+// referensi anak tidur di bantal — wajah PROFIL (dahi-hidung-bibir-dagu
+// siluet ke kiri), pipi menempel berat di bantal, rambut menyebar di bantal,
+// selimut naik sampai bawah dagu/bahu (tidak ada leher kotak), lengan
+// menekuk dengan tangan dekat pipi (bukan tongkat lurus di atas selimut).
 const drawLie = (who: "darma" | "sari", blink: number) => (p: Pen) => {
+  void blink; // mata selalu terpejam saat tidur
   p.ol = 9;
   const skin = who === "darma" ? DAR_SKIN : SAR_SKIN;
+  const skinD = who === "darma" ? "#a8744c" : "#b57a4c";
+  const hair = who === "darma" ? "#17130f" : "#1d1611";
+  const shirt = who === "darma" ? DAR_SHIRT : SAR_TOP;
+  const shirtD = who === "darma" ? DAR_SHIRT_D : SAR_TOP_D;
   const blanket = who === "darma" ? "#4a5d75" : "#9c4038";
   const blanketD = who === "darma" ? "#3a4a5e" : "#7e332c";
-  p.poly([[36, 268], [238, 252], [248, 348], [30, 356]], "#d8cbb2", 8); // bantal
-  // badan di bawah selimut: gundukan memanjang ke kanan, kaki di ujung
-  p.poly([[238, 300], [430, 238], [760, 252], [918, 292], [930, 356], [240, 362]], blanket, 10);
-  p.poly([[238, 300], [430, 238], [560, 244], [560, 362], [240, 362]], blanketD, 0);
-  p.line([[430, 250], [440, 356]], blanketD, 7, false);
-  p.line([[700, 254], [706, 358]], blanketD, 7, false);
-  p.ell(932, 330, 26, 17, skin, 6); // telapak kaki menyembul
-  // lengan di atas selimut
-  p.line([[300, 300], [452, 322], [560, 316]], who === "darma" ? DAR_SHIRT_D : SAR_TOP_D, 30);
-  p.dot(572, 315, 15, skin);
-  // kepala di bantal, menghadap kamera
-  if (who === "sari") p.ell(168, 238, 86, 74, "#1d1611", 9); // rambut menyebar di bantal
-  p.ell(168, 246, 66, 62, skin, 10);
-  if (who === "darma") { p.ell(168, 202, 68, 34, "#17130f", 8, 180, 360); }
-  else { p.ell(168, 204, 68, 36, "#1d1611", 8, 180, 360); p.poly([[206, 182], [238, 194], [232, 212], [202, 200]], "#e8c45a", 5); }
-  if (blink) { p.line([[128, 248], [152, 248]], "#241726", 5, false); p.line([[186, 248], [210, 248]], "#241726", 5, false); }
-  else { p.dot(140, 248, 5.5); p.dot(198, 248, 5.5); }
-  p.line([[124, 228], [154, 226]], "#241726", 5, false);
-  p.line([[184, 226], [214, 228]], "#241726", 5, false);
-  p.line([[156, 284], [182, 283]], "#5a1e28", 5, false);
+  // bantal: membulat, ada cekungan bayangan di bawah kepala (kepala berat menempel)
+  p.poly([[36, 276], [70, 252], [268, 242], [306, 268], [312, 366], [284, 382], [48, 384], [28, 362]], "#d8cbb2", 8);
+  p.ell(188, 340, 118, 30, "#b7a582", 0); // cekungan bantal tertindih kepala
+  p.line([[52, 300], [88, 356]], "#b7a582", 5, false); // lipatan bantal
+  // rambut menyebar di bantal (belakang kepala, ke kiri-bawah)
+  if (who === "sari") {
+    p.ell(196, 252, 108, 88, hair, 9);
+    p.line([[110, 300], [86, 348]], hair, 16);
+    p.line([[150, 326], [138, 366]], hair, 14);
+    p.line([[238, 322], [244, 362]], hair, 14);
+  } else {
+    p.ell(204, 238, 92, 76, hair, 9);
+  }
+  // bahu baju menyembul dari bawah rahang menuju selimut (menutup leher)
+  p.poly([[214, 292], [296, 248], [356, 272], [344, 356], [238, 362]], shirt, 7);
+  p.poly([[296, 248], [356, 272], [344, 356], [300, 356]], shirtD, 0);
+  // badan di bawah selimut: tepi kiri naik sampai bawah dagu, gundukan bahu,
+  // memanjang ke kanan, kaki di ujung; alas selimut y=384 nempel tikar
+  p.poly([[252, 348], [282, 272], [372, 232], [760, 248], [918, 290], [932, 378], [262, 384]], blanket, 10);
+  p.poly([[252, 348], [282, 272], [372, 232], [560, 240], [560, 384], [262, 384]], blanketD, 0);
+  p.line([[440, 244], [448, 380]], blanketD, 7, false);
+  p.line([[706, 252], [712, 380]], blanketD, 7, false);
+  p.ell(934, 348, 27, 18, skin, 6); // telapak kaki menyembul dari ujung selimut
+  // lengan menekuk natural: pangkal dari bahu di tepi selimut, siku turun,
+  // tangan terselip dekat pipi/dagu di atas bantal
+  p.line([[336, 296], [308, 348], [238, 340]], shirtD, 34);
+  p.line([[336, 296], [308, 348], [238, 340]], shirt, 24);
+  p.ell(222, 338, 24, 16, skin, 6); // tangan di bawah pipi
+  p.line([[206, 330], [196, 340]], skinD, 4, false); // jari
+  p.line([[216, 328], [208, 340]], skinD, 4, false);
+  // wajah PROFIL menghadap kiri: dahi -> hidung -> bibir -> dagu -> rahang
+  p.poly([
+    [214, 172], [172, 176], [146, 196], [136, 226], [134, 240],
+    [114, 258], [128, 270], [126, 282], [136, 290], [140, 306],
+    [162, 322], [202, 326], [234, 312], [252, 278], [254, 228], [240, 192],
+  ], skin, 10);
+  // rambut menutup ubun-ubun + belakang kepala, poni jatuh ke dahi
+  if (who === "sari") {
+    p.poly([[132, 238], [140, 192], [182, 164], [238, 176], [264, 222], [258, 292], [238, 322], [232, 252], [216, 208], [176, 194], [148, 216]], hair, 8);
+    p.poly([[224, 176], [258, 190], [250, 212], [218, 198]], "#e8c45a", 5); // jepit kuning
+  } else {
+    p.poly([[136, 226], [148, 186], [196, 166], [244, 184], [260, 228], [248, 262], [236, 214], [204, 192], [164, 196], [146, 216]], hair, 8);
+  }
+  // telinga di sisi kepala
+  p.ell(216, 262, 15, 19, skin, 5);
+  p.arc(216, 262, 7, 10, -70, 110, 4, skinD);
+  // alis + mata terpejam melengkung (tidur), hidung/bibir dari siluet profil
+  p.line([[148, 232], [182, 228]], "#241726", 6, false);
+  p.arc(166, 242, 17, 9, 15, 165, 6); // kelopak terpejam
+  p.line([[156, 254], [152, 260]], "#241726", 4, false); // bulu mata
+  p.line([[168, 256], [166, 262]], "#241726", 4, false);
+  p.dot(128, 264, 3.5, skinD); // lubang hidung
+  p.line([[130, 290], [148, 292]], "#5a1e28", 5, false); // bibir
+  p.ell(158, 282, 16, 10, skinD, 0); // pipi menempel bantal (bayangan lembut)
 };
 
 // ---------------- beringin (trunk + aerial roots + canopy blobs; canopy group sways) ----------------
@@ -1056,17 +1108,17 @@ export class World {
         break;
       }
       case "s03_panggil":
-        darmaP = darma("call", "worried", "DAR1", -0.75, PORCH[2] + 0.15);
-        sariP = sari("play", "happy", null, YARD[0], YARD[2], 0.68, 0, Math.abs(Math.sin(f * 0.16)) * 0.05);
+        darmaP = darma("call", "worried", "DAR1", -0.75, PORCH[2] + 0.15, 0.94, 0.16);
+        sariP = sari("play", "happy", null, YARD[0], YARD[2], 0.68, 0, Math.abs(Math.sin(f * 0.16)) * 0.02);
         break;
       case "s04_sari_main":
-        sariP = sari("play", ur > 0.72 ? "worried" : "happy", "SAR1", YARD[0], YARD[2], 0.72, 0, Math.abs(Math.sin(f * 0.16)) * 0.06);
+        sariP = sari("play", ur > 0.72 ? "worried" : "happy", "SAR1", YARD[0], YARD[2], 0.72, 0, Math.abs(Math.sin(f * 0.16)) * 0.02);
         break;
       case "s05_pulang": {
         const wu = glide(clamp01((ur - 0.08) / 0.8));
         const sx = YARD[0] + (0.95 - YARD[0]) * wu, sz = YARD[2] + (-8.15 - YARD[2]) * wu;
-        sariP = sari("stand", "worried", null, sx, sz, 0.68, 0, Math.abs(Math.sin(f * 0.42)) * 0.035 * (wu > 0 && wu < 1 ? 1 : 0));
-        darmaP = darma(ur < 0.5 ? "call" : "stand", "worried", null, -0.75, PORCH[2] + 0.15);
+        sariP = sari("stand", "worried", null, sx, sz, 0.68, 0, Math.abs(Math.sin(f * 0.42)) * 0.015 * (wu > 0 && wu < 1 ? 1 : 0));
+        darmaP = darma(ur < 0.5 ? "call" : "stand", "worried", null, -0.75, PORCH[2] + 0.15, 0.94, 0.16);
         break;
       }
       case "s06_warsi":
@@ -1076,14 +1128,14 @@ export class World {
         kentSwing = Math.sin(f * 0.14) * 0.16; // kentongan berayun kena angin selatan
         break;
       case "s08_darma_tanya":
-        darmaP = darma("gesture", "worried", "DAR2", -0.35, PORCH[2] + 0.1);
+        darmaP = darma("gesture", "worried", "DAR2", -0.35, PORCH[2] + 0.1, 0.94, 0.16);
         
         break;
       case "s09_warsi_jawab":
         warsiP = warsi("point", "grave", "WAR2", 6.6, -6.0);
         break;
       case "s10_darma_siapa":
-        darmaP = darma("stand", "scared", "DAR3", -0.3, PORCH[2] + 0.1);
+        darmaP = darma("stand", "scared", "DAR3", -0.3, PORCH[2] + 0.1, 0.94, 0.16);
         break;
       case "s11_warsi_keranda":
         warsiP = warsi("hit", "grave", "WAR3", 6.6, -6.0);
@@ -1141,7 +1193,7 @@ export class World {
         doorShake = knockShake([s.a + 6]);
         break;
       case "s21_sari_ibu":
-        sariP = sari("stand", "empty", "SAR3", 60.4, -2.1, 0.68);
+        sariP = sari("stand", "empty", "SAR3", 60.4, -1.35, 0.68, 0.02); // di tepi tikar, kaki terbaca napak
         darmaP = darma("sit", "scared", null, 59.6, -0.95, 0.85);
         warsiP = warsi("sit", "scared", null, 61.7, -1.25, 0.82);
         gapK = 0.85; footK = 0.6;
