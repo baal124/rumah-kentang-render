@@ -519,6 +519,41 @@ const drawLie = (who: "darma" | "sari", blink: number) => (p: Pen) => {
   p.ell(158, 282, 16, 10, skinD, 0); // pipi menempel bantal (bayangan lembut)
 };
 
+
+// ---- Pak Wiryo (tetangga petani, linglung): kemeja pudar, celana kombor,
+// caping bambu DI TANGAN (referensi petani pematang), kaki berlumpur betis ----
+const WIR_SKIN="#b57f56", WIR_SHIRT="#5d6248", WIR_SHIRT_D="#484d38", WIR_PANTS="#33302a", WIR_PANTS_D="#26241f";
+const drawWiryo=(mouth:number,blink:number,expr:Expr)=>(p:Pen)=>{
+  p.ol=10;
+  // kaki: celana kombor lebar, betis lumpur cokelat, sol y=975 napak pematang
+  p.poly([[236,596],[300,596],[298,838],[232,838]],WIR_PANTS,9);
+  p.poly([[302,596],[366,596],[370,838],[304,838]],WIR_PANTS_D,9);
+  p.poly([[234,826],[298,826],[300,950],[236,950]],"#5a4230",8); // lumpur sampai betis
+  p.poly([[304,826],[368,826],[368,950],[306,950]],"#4c3828",8);
+  p.poly([[228,940],[302,940],[306,975],[224,975]],"#3d2c1e",7);
+  p.poly([[300,940],[374,940],[378,975],[296,975]],"#3d2c1e",7);
+  p.ell(266,952,24,11,WIR_SKIN,5); p.ell(336,952,24,11,WIR_SKIN,5);
+  // lengan kiri lemas, tangan kanan memegang caping di samping badan
+  p.line([[250,322],[206,478],[212,606]],WIR_SHIRT_D,37); p.dot(213,616,15,WIR_SKIN);
+  p.line([[350,322],[404,478],[428,606]],WIR_SHIRT,37);
+  p.poly([[356,682],[548,682],[452,592]],"#c2a66c",8); // caping bambu kerucut di tangan
+  p.poly([[356,682],[452,682],[452,592]],"#a8894f",0);
+  p.line([[452,592],[392,682]],"#8a6a3e",4,false);
+  p.line([[452,592],[452,682]],"#8a6a3e",4,false);
+  p.line([[452,592],[512,682]],"#8a6a3e",4,false);
+  p.dot(430,614,15,WIR_SKIN); // tangan menggenggam caping
+  // torso kemeja pudar menyambung pinggul
+  p.poly([[228,282],[372,282],[388,470],[382,648],[218,648],[212,470]],WIR_SHIRT,11);
+  p.poly([[300,282],[372,282],[388,470],[382,648],[300,648]],WIR_SHIRT_D,0);
+  p.line([[300,300],[300,640]],"#33382a",6,false);
+  p.poly([[268,276],[332,276],[320,316],[280,316]],WIR_SHIRT_D,7);
+  p.poly([[272,240],[328,240],[328,290],[272,290]],WIR_SKIN,0); // leher pendek lebar
+  p.ell(300,166,73,90,WIR_SKIN,11);
+  p.ell(300,98,76,48,"#8d8578",9,180,360); // rambut uban tipis
+  p.poly([[224,108],[376,108],[376,84],[224,84]],"#8d8578",0);
+  face(p,300,168,0.98,mouth,blink,expr,"#8a5c38",true);
+};
+
 // ---------------- beringin (trunk + aerial roots + canopy blobs; canopy group sways) ----------------
 function makeBeringin(R: THREE.Group, x: number, z: number, s: number) {
   const g = new THREE.Group();
@@ -604,7 +639,7 @@ function buildJoglo(b: Batch, M: JogloMats, cx: number, cz: number, s: number, h
 export class World {
   root = new THREE.Group();
   private pool = new Pool();
-  private darma: Actor; private warsi: Actor; private sari: Actor;
+  private darma: Actor; private warsi: Actor; private sari: Actor; private wiryo: Actor;
   private darmaLie: Actor; private sariLie: Actor;
   private hemi: THREE.HemisphereLight; private sun: THREE.DirectionalLight; private fill: THREE.DirectionalLight;
   private skyMat: THREE.ShaderMaterial;
@@ -943,6 +978,7 @@ export class World {
     this.darma = new Actor(R, standGeo);
     this.warsi = new Actor(R, standGeo);
     this.sari = new Actor(R, standGeo);
+    this.wiryo = new Actor(R, standGeo);
     const lieGeo = new THREE.PlaneGeometry(1.95, 0.78);
     lieGeo.translate(0, 0.39, 0);
     this.darmaLie = new Actor(R, lieGeo);
@@ -1036,7 +1072,7 @@ export class World {
     }
 
     // ---- wind: beringin sway + daun beterbangan ----
-    const wind = kind === "s07_angin" ? 1 : kind === "s06_warsi" || kind === "s18_rombo_muter" ? 0.55 : kind === "s05_pulang" ? 0.35 : 0.16;
+    const wind = kind === "s18_senja_kentongan" ? 1 : kind === "s08_rombo_pergi" || kind === "s19_warsi_lantai" ? 0.55 : kind === "s16_sari_main" ? 0.35 : 0.16;
     this.canopy.rotation.z = Math.sin(f * 0.045) * 0.012 * (0.4 + wind);
     this.canopy.rotation.x = Math.sin(f * 0.037 + 1.3) * 0.008 * (0.4 + wind);
     {
@@ -1051,13 +1087,13 @@ export class World {
           bz + drift * 2.0 * wind);
       }
       pos.needsUpdate = true;
-      (this.leaves.material as THREE.PointsMaterial).opacity = kind === "s07_angin" ? 0.9 : wind > 0.4 ? 0.45 : 0;
+      (this.leaves.material as THREE.PointsMaterial).opacity = kind === "s18_senja_kentongan" ? 0.9 : wind > 0.4 ? 0.45 : 0;
     }
 
     // ================= staging =================
     const blink = (off: number) => ((f + off) % 97 < 3 ? 1 : 0);
     type Place = { x: number; y: number; z: number; scale: number; key: string; draw: (p: Pen) => void; lie?: boolean; bob?: number };
-    let darmaP: Place | null = null, warsiP: Place | null = null, sariP: Place | null = null;
+    let darmaP: Place | null = null, warsiP: Place | null = null, sariP: Place | null = null, wiryoP: Place | null = null;
     let darmaLieP: Place | null = null, sariLieP: Place | null = null;
     const darma = (pose: DarPose, expr: Expr, take: string | null, x: number, z: number, scale = 0.94, y = 0, bob = 0): Place => {
       const m = take ? mouthAt(take, f) : 0, bl = blink(31);
@@ -1070,6 +1106,10 @@ export class World {
     const sari = (pose: SarPose, expr: Expr, take: string | null, x: number, z: number, scale = 0.68, y = 0, bob = 0): Place => {
       const m = take ? mouthAt(take, f) : 0, bl = expr === "empty" ? 0 : blink(13);
       return { x, y, z, scale, bob, key: `sari|${pose}|${expr}|${m}|${bl}`, draw: drawSari(m, bl, expr, pose) };
+    };
+    const wiryo = (expr: Expr, take: string | null, x: number, z: number, scale = 0.92, y = 0): Place => {
+      const m = take ? mouthAt(take, f) : 0, bl = expr === "empty" ? 0 : blink(71);
+      return { x, y, z, scale, key: `wiryo|${expr}|${m}|${bl}`, draw: drawWiryo(m, bl, expr) };
     };
     const lie = (who: "darma" | "sari", x: number, z: number, scale: number): Place => {
       const bl = blink(who === "darma" ? 41 : 23);
@@ -1101,109 +1141,79 @@ export class World {
     };
 
     switch (kind) {
-      case "s01_desa": break; // desa gelap, tak ada lampu, tak ada orang
-      case "s02_keranda_jauh": {
-        const kx = -13 + 26 * glide(ur);
-        kerandaAt(kx, 11.2 + Math.sin(ur * Math.PI) * 1.0, -31, 0, 1.85, 0.1);
-        break;
-      }
-      case "s03_panggil":
-        darmaP = darma("call", "worried", "DAR1", -0.75, PORCH[2] + 0.15, 0.94, 0.16);
-        sariP = sari("play", "happy", null, YARD[0], YARD[2], 0.68, 0, Math.abs(Math.sin(f * 0.16)) * 0.02);
-        break;
-      case "s04_sari_main":
-        sariP = sari("play", ur > 0.72 ? "worried" : "happy", "SAR1", YARD[0], YARD[2], 0.72, 0, Math.abs(Math.sin(f * 0.16)) * 0.02);
-        break;
-      case "s05_pulang": {
-        const wu = glide(clamp01((ur - 0.08) / 0.8));
-        const sx = YARD[0] + (0.95 - YARD[0]) * wu, sz = YARD[2] + (-8.15 - YARD[2]) * wu;
-        sariP = sari("stand", "worried", null, sx, sz, 0.68, 0, Math.abs(Math.sin(f * 0.42)) * 0.015 * (wu > 0 && wu < 1 ? 1 : 0));
-        darmaP = darma(ur < 0.5 ? "call" : "stand", "worried", null, -0.75, PORCH[2] + 0.15, 0.94, 0.16);
-        break;
-      }
-      case "s06_warsi":
-        warsiP = warsi("call", "grave", "WAR1", 6.6, -6.0);
-        break;
-      case "s07_angin":
-        kentSwing = Math.sin(f * 0.14) * 0.16; // kentongan berayun kena angin selatan
-        break;
-      case "s08_darma_tanya":
-        darmaP = darma("gesture", "worried", "DAR2", -0.35, PORCH[2] + 0.1, 0.94, 0.16);
-        
-        break;
-      case "s09_warsi_jawab":
-        warsiP = warsi("point", "grave", "WAR2", 6.6, -6.0);
-        break;
-      case "s10_darma_siapa":
-        darmaP = darma("stand", "scared", "DAR3", -0.3, PORCH[2] + 0.1, 0.94, 0.16);
-        break;
-      case "s11_warsi_keranda":
-        warsiP = warsi("hit", "grave", "WAR3", 6.6, -6.0);
-        kentSwing = Math.sin(f * 0.55) * 0.30; // kentongan dipukul terus
-        break;
-      case "s12_tidur_lantai":
-        darmaLieP = lie("darma", 59.35, -0.72, 0.9);
-        sariLieP = lie("sari", 60.85, -0.62, 0.72);
-        warsiP = warsi("sit", "grave", null, 62.05, -1.05, 0.8);
-        break;
-      case "s13_kentongan_berhenti":
-        kentSwing = Math.sin(f * 0.5) * 0.34 * (1 - ur) * (1 - ur); // ayunan mati perlahan
-        break;
-      case "s14_bisik":
-        warsiP = warsi("whisper", "scared", "WAR4", 62.3, -1.05, 0.92);
+      case "s01_pintu":
+        sariP = sari("reach", "empty", null, 58.60, -3.98, 0.7);
+        darmaP = darma("sit", "scared", null, 59.6, -0.95, 0.85);
+        warsiP = warsi("sit", "scared", null, 61.3, -1.25, 0.82);
+        gapK = 0.9; footK = 0.85; break;
+      case "s02_darma_tahan":
+        darmaP = darma("sit", "scared", "DAR1", 59.95, -0.85, 0.92);
+        sariP = sari("sit", "empty", null, 61.5, -0.95, 0.7);
+        gapK = 0.8; footK = 0.7; break;
+      case "s03_warsi_larang":
+        warsiP = warsi("whisper", "grave", "WAR1", 62.3, -1.05, 0.92);
         sariLieP = lie("sari", 61.16, -0.15, 0.74);
-        
-        break;
-      case "s15_genting": {
+        gapK = 0.7; footK = 0.55; break;
+      case "s04_welwo":
+        sariP = sari("stand", "empty", null, 59.15, -3.55, 0.68);
+        gapK = 0.85 - 0.5 * ur; footK = 0.9 - 0.65 * ur; break;
+      case "s05_naik_genting": {
         const kx = -8 + 16 * glide(ur);
         kerandaAt(kx, 7.3, -13.6, 0, 1.3, 0.05);
-        // bayangan meluncur di bidang genting depan (kemiringan atap bawah)
         shadowAt(kx * 0.94, 4.82, -11.05, 0.58 * Math.sin(Math.PI * clamp01(ur * 1.15)), 0.72, 1.1);
+        break; }
+      case "s06_keranda_kosong": {
+        const kx = -6.5 + 13 * glide(ur);
+        kerandaAt(kx, 6.9 + Math.sin(ur * Math.PI) * 0.35, -12.6, 0, 1.55, 0.05);
+        shadowAt(kx * 0.94, 4.82, -11.05, 0.5 * Math.sin(Math.PI * clamp01(ur * 1.1)), 0.72, 1.25);
+        break; }
+      case "s07_warsi_kosong":
+        warsiP = warsi("whisper", "grave", "WAR2", 62.3, -1.05, 0.92);
+        sariLieP = lie("sari", 61.16, -0.15, 0.74);
         break;
-      }
-      case "s16_sari_bisik":
-        sariP = sari("sit", "scared", "SAR2", 61.35, -1.1, 0.7);
-        
+      case "s08_rombo_pergi": {
+        const kx = -3 + 15 * glide(ur);
+        kerandaAt(kx, 9.5 + 3.5 * ur, -26 - 8 * ur, 0, 1.5 - 0.5 * ur, 0.08);
+        kentSwing = Math.sin(f * 0.5) * 0.22 * ur;
+        break; }
+      case "s09_sawah_kabut":
+        wiryoP = wiryo("empty", null, 7.55, 0.35, 0.92, 0.28);
         break;
-      case "s17_darma_bisik":
-        darmaP = darma("sit", "worried", "DAR4", 59.95, -0.85, 0.92);
-        sariP = sari("sit", "scared", null, 61.5, -0.95, 0.7);
+      case "s10_darma_sawah":
+        darmaP = darma("gesture", "worried", "DAR2", 5.35, 1.9, 0.94, 0.10);
+        wiryoP = wiryo("empty", null, 7.55, 0.35, 0.92, 0.28);
         break;
-      case "s18_rombo_muter": {
-        const a = -1.95 + 2.3 * glide(ur); // mengelilingi rumah, berhenti di sisi kanan teritisan
-        const kx = Math.sin(a) * 10.6, kz = -13.2 + Math.cos(a) * 7.6;
-        const ky = 8.6 - 2.7 * glide(ur);
-        kerandaAt(kx, ky, kz, Math.atan2(Math.sin(a) * 7.6, Math.cos(a) * 10.6), 1.22, 0.07);
-        shadowAt(kx, 0.06, kz, 0.30, 0, 1.1);
-        kentSwing = Math.sin(f * 0.5) * 0.22;
+      case "s11_wiryo":
+        wiryoP = wiryo("empty", "WIR1", 7.55, 0.35, 0.95, 0.28);
         break;
-      }
-      case "s19_ketukan": {
-        gapK = 0.25 + 0.55 * smooth(ur);
-        footK = 0.38 * smooth((ur - 0.55) / 0.4);
-        const inSeg = KNOCK_SEG.endF > s.a && KNOCK_SEG.startF < s.b && KNOCK_SEG.endF > KNOCK_SEG.startF;
-        const times = inSeg
-          ? [0.18, 0.48, 0.78].map((q) => KNOCK_SEG.startF + q * (KNOCK_SEG.endF - KNOCK_SEG.startF))
-          : [0.3, 0.55, 0.8].map((q) => s.a + q * (s.b - s.a));
-        doorShake = knockShake(times);
+      case "s12_wiryo_linglung":
+        darmaP = darma("stand", "worried", null, 5.35, 1.9, 0.94, 0.10);
+        wiryoP = wiryo("empty", null, 7.55, 0.35, 0.92, 0.28);
         break;
-      }
-      case "s20_ibu":
-        gapK = 0.9; footK = 0.62;
-        doorShake = knockShake([s.a + 6]);
+      case "s13_warsi_sapar":
+        warsiP = warsi("point", "grave", "WAR3", 6.6, -6.0);
         break;
-      case "s21_sari_ibu":
-        sariP = sari("stand", "empty", "SAR3", 60.4, -1.35, 0.68, 0.02); // di tepi tikar, kaki terbaca napak
-        darmaP = darma("sit", "scared", null, 59.6, -0.95, 0.85);
-        warsiP = warsi("sit", "scared", null, 61.7, -1.25, 0.82);
-        gapK = 0.85; footK = 0.6;
+      case "s14_darma_isi":
+        darmaP = darma("stand", "scared", "DAR3", -0.3, PORCH[2] + 0.1, 0.94, 0.16);
         break;
-      case "s22_kaki":
-        // Sari di kiri pintu, tangan kanan terangkat ke gagang (telapak design 548,184
-        // -> offset dunia +0.35 x, y 1.05 pada skala 0.68; pusat kartu digeser agar
-        // telapak tepat di gagang pintu x=58.96)
-        sariP = sari("reach", "empty", null, 58.60, -3.98, 0.7);
-        gapK = 1; footK = 0.95;
+      case "s15_warsi_welwo":
+        warsiP = warsi("point", "grave", "WAR4", 6.6, -6.0);
+        kentSwing = Math.sin(f * 0.5) * 0.18;
+        break;
+      case "s16_sari_main": {
+        sariP = sari("play", "happy", null, YARD[0], YARD[2], 0.68, 0, Math.abs(Math.sin(f * 0.16)) * 0.02);
+        darmaP = darma("stand", "worried", null, -0.75, PORCH[2] + 0.15, 0.94, 0.16);
+        break; }
+      case "s17_sari_bola":
+        sariP = sari("play", "happy", "SAR1", YARD[0], YARD[2], 0.72, 0, Math.abs(Math.sin(f * 0.16)) * 0.02);
+        break;
+      case "s18_senja_kentongan":
+        warsiP = warsi("hit", "grave", null, 6.6, -6.0);
+        kentSwing = Math.sin(f * 0.55) * 0.30;
+        break;
+      case "s19_warsi_lantai":
+        warsiP = warsi("hit", "grave", "WAR5", 6.6, -6.0);
+        kentSwing = Math.sin(f * 0.55) * 0.30;
         break;
       case "card": break;
       default: break;
@@ -1236,10 +1246,11 @@ export class World {
     place(this.darma, darmaP);
     place(this.warsi, warsiP);
     place(this.sari, sariP);
+    place(this.wiryo, wiryoP);
     place(this.darmaLie, darmaLieP);
     place(this.sariLie, sariLieP);
     this.pool.flush();
-    for (const a of [this.darma, this.warsi, this.sari, this.darmaLie, this.sariLie]) if (a.mesh.visible) a.bind();
+    for (const a of [this.darma, this.warsi, this.sari, this.wiryo, this.darmaLie, this.sariLie]) if (a.mesh.visible) a.bind();
     return focus;
   }
 }
