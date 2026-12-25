@@ -112,19 +112,19 @@ export const camAt = (id: number, f: number): Cam => {
   const s = SHOTS[id - 1];
   const u = glide((f - s.a) / Math.max(1, s.b - s.a));
   switch (s.kind) {
-    case "s01_senja_kentongan": return { pos: lerp3([2.2,1.82,0.3],[2.5,1.76,-0.5],u), look: [6.35,1.08,-7.15], fov: 41, roll: 0.008 };
-    case "s02_warsi_perintah": return { pos: lerp3([2.55,1.72,-0.5],[2.82,1.68,-1.25],u), look: [6.4,1.12,-7.1], fov: 40, roll: 0.008 };
-    case "s03_tikar_bertiga": return { pos: lerp3([60.55,1.7,4.7],[60.5,1.64,4.05],u), look: [60.15,0.65,-2.2], fov: 50, roll: 0.007 };
+    case "s01_senja_kentongan": return { pos: lerp3([2.2,1.82,0.3],[2.5,1.76,-0.5],u), look: [5.75,1.08,-7.0], fov: 41, roll: 0.008 };
+    case "s02_warsi_perintah": return { pos: lerp3([2.55,1.72,-0.5],[2.82,1.68,-1.25],u), look: [5.8,1.12,-7.0], fov: 40, roll: 0.008 };
+    case "s03_tikar_bertiga": return { pos: lerp3([60.55,1.7,4.9],[60.5,1.64,4.3],u), look: [60.45,0.65,-2.2], fov: 54, roll: 0.007 };
     case "s04_sari_takut": return { pos: lerp3([60.7,1.66,5.2],[60.7,1.6,4.6],u), look: [60.7,0.6,-0.95], fov: 46, roll: 0.007 };
     case "s05_darma_janji": return { pos: lerp3([59.05,1.58,3.0],[59.3,1.54,2.35],u), look: [61.55,0.8,-1.1], fov: 40, roll: 0.007 };
-    case "s06_riuh_mendekat": return { pos: lerp3([8.7,4.0,13.0],[8.3,3.85,11.8],u), look: [-0.8,2.8,-12.5], fov: 45, roll: 0.007 };
-    case "s07_tali_putus": return { pos: lerp3([3.1,1.75,-1.2],[3.45,1.68,-2.0],u), look: [6.15,1.0,-7.0], fov: 38, roll: 0.008 };
+    case "s06_riuh_mendekat": return { pos: lerp3([9.9,2.45,3.4],[9.6,2.35,2.7],u), look: [2.2,2.75,-10.5], fov: 50, roll: 0.007 };
+    case "s07_tali_putus": return { pos: lerp3([3.1,1.75,-1.2],[3.45,1.68,-2.0],u), look: [5.85,1.0,-6.9], fov: 38, roll: 0.008 };
     case "s08_warsi_diam": return { pos: lerp3([59.05,1.58,3.0],[59.3,1.54,2.35],u), look: [61.55,0.8,-1.1], fov: 40, roll: 0.007 };
     case "s09_langkah_genting": return { pos: lerp3([-2.7,2.55,5.8],[-2.35,2.7,4.7],u), look: [0.6,5.15,-13.5], fov: 42, roll: 0.008 };
     case "s10_atas_dipan": return { pos: lerp3([59.6,1.55,3.4],[59.85,1.5,2.7],u), look: [62.2,0.7,-2.6], fov: 44, roll: 0.006 };
     case "s11_darma_bisik": return { pos: lerp3([60.7,1.66,5.2],[60.7,1.6,4.6],u), look: [60.7,0.6,-0.95], fov: 46, roll: 0.007 };
     case "s12_warsi_nyari": return { pos: lerp3([59.05,1.58,3.0],[59.3,1.54,2.35],u), look: [61.55,0.8,-1.1], fov: 40, roll: 0.007 };
-    case "s13_welwo_telinga": return { pos: lerp3([60.55,1.7,4.7],[60.5,1.64,4.05],u), look: [60.15,0.65,-2.2], fov: 50, roll: 0.007 };
+    case "s13_welwo_telinga": return { pos: lerp3([60.55,1.7,4.9],[60.5,1.64,4.3],u), look: [60.45,0.65,-2.2], fov: 54, roll: 0.007 };
     case "s14_darma_raba": return { pos: lerp3([60.7,1.66,5.2],[60.7,1.6,4.6],u), look: [60.7,0.6,-0.95], fov: 46, roll: 0.007 };
     case "s15_tikar_kosong": return { pos: lerp3([60.55,1.7,4.7],[60.5,1.64,4.05],u), look: [60.15,0.65,-2.2], fov: 50, roll: 0.007 };
     case "s16_warsi_larang": return { pos: lerp3([59.05,1.58,3.0],[59.3,1.54,2.35],u), look: [61.55,0.8,-1.1], fov: 40, roll: 0.007 };

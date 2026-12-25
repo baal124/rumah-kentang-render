@@ -250,28 +250,38 @@ function face(p: Pen, cx: number, cy: number, s: number, mouth: number, blink: n
 
 // ---- Darma (28): kaos abu-biru, celana panjang gelap, rambut pendek ----
 const DAR_SKIN = "#c99067", DAR_SHIRT = "#4a5d75", DAR_SHIRT_D = "#3a4a5e", DAR_PANTS = "#2c2f38", DAR_PANTS_D = "#20232b";
-type DarPose = "stand" | "call" | "gesture" | "sit";
+type DarPose = "stand" | "call" | "gesture" | "sit" | "reach";
 const drawDarma = (mouth: number, blink: number, expr: Expr, pose: DarPose) => (p: Pen) => {
   p.ol = 10;
-  if (pose === "sit") {
-    // duduk bersila di tikar: alas kaki bersilang nempel tanah (sol y=975),
-    // torso memanjang sampai menimpa alas — tidak ada celah badan-kaki
+  if (pose === "sit" || pose === "reach") {
+    // duduk bersila di tikar (revisi detail: proporsi duduk dipendekkan,
+    // dulu torso kepanjangan terbaca berdiri): alas bersilang sol y=975
     p.poly([[188, 900], [412, 900], [444, 975], [156, 975]], "#454b59", 9);
     p.poly([[188, 900], [300, 900], [300, 975], [156, 975]], "#343a46", 0);
-    p.line([[210, 930], [392, 962]], DAR_PANTS_D, 10, false); // lipatan kaki bersilang
+    p.line([[210, 930], [392, 962]], DAR_PANTS_D, 10, false);
     p.line([[390, 930], [208, 962]], DAR_PANTS_D, 10, false);
-    p.ell(238, 950, 32, 16, DAR_SKIN, 6); p.ell(362, 950, 32, 16, DAR_SKIN, 6); // telapak kaki di atas alas
-    p.poly([[222, 430], [378, 430], [394, 660], [388, 928], [212, 928], [206, 660]], DAR_SHIRT, 11);
-    p.poly([[300, 430], [378, 430], [394, 660], [388, 928], [300, 928]], DAR_SHIRT_D, 0);
-    p.line([[248, 472], [210, 640], [262, 828]], DAR_SHIRT_D, 36); // lengan dari dalam bahu ke pangkuan
-    p.line([[352, 472], [390, 640], [338, 828]], DAR_SHIRT, 36);
-    p.dot(266, 836, 15, DAR_SKIN); p.dot(334, 836, 15, DAR_SKIN);
-    p.poly([[266, 424], [334, 424], [322, 462], [278, 462]], DAR_SHIRT_D, 7);
-    p.poly([[276, 372], [324, 372], [324, 434], [276, 434]], DAR_SKIN, 0);
-    p.ell(300, 292, 74, 90, DAR_SKIN, 11);
-    p.ell(300, 222, 77, 50, "#17130f", 9, 180, 360);
-    p.poly([[223, 232], [377, 232], [377, 208], [223, 208]], "#17130f", 0);
-    face(p, 300, 292, 1, mouth, blink, expr, "#a06a42");
+    p.ell(238, 950, 32, 16, DAR_SKIN, 6); p.ell(362, 950, 32, 16, DAR_SKIN, 6);
+    p.line([[248, 612], [210, 740], [262, 848]], DAR_SHIRT_D, 36);
+    p.dot(266, 854, 15, DAR_SKIN);
+    if (pose === "reach") {
+      p.line([[352, 612], [452, 720], [520, 842]], DAR_SHIRT, 36); // meraba tikar sebelah
+      p.ell(528, 852, 17, 13, DAR_SKIN, 6);                        // telapak di selimut kosong
+    } else {
+      p.line([[352, 612], [390, 740], [338, 848]], DAR_SHIRT, 36);
+      p.dot(334, 854, 15, DAR_SKIN);
+    }
+    p.poly([[222, 570], [378, 570], [394, 760], [388, 928], [212, 928], [206, 760]], DAR_SHIRT, 11);
+    p.poly([[300, 570], [378, 570], [394, 760], [388, 928], [300, 928]], DAR_SHIRT_D, 0);
+    // lengan digambar ulang di atas torso supaya terbaca duduk, bukan berdiri
+    p.line([[248, 612], [214, 748], [264, 852]], DAR_SHIRT_D, 34); p.dot(268, 858, 15, DAR_SKIN);
+    if (pose === "reach") { p.line([[352, 612], [452, 720], [520, 842]], DAR_SHIRT, 34); p.ell(528, 852, 17, 13, DAR_SKIN, 6); }
+    else { p.line([[352, 612], [386, 748], [336, 852]], DAR_SHIRT, 34); p.dot(332, 858, 15, DAR_SKIN); }
+    p.poly([[266, 564], [334, 564], [322, 602], [278, 602]], DAR_SHIRT_D, 7);
+    p.poly([[276, 512], [324, 512], [324, 574], [276, 574]], DAR_SKIN, 0);
+    p.ell(300, 432, 74, 90, DAR_SKIN, 11);
+    p.ell(300, 362, 77, 50, "#17130f", 9, 180, 360);
+    p.poly([[223, 372], [377, 372], [377, 348], [223, 348]], "#17130f", 0);
+    face(p, 300, 432, 1, mouth, blink, expr, "#a06a42");
     return;
   }
   // kaki: celana lebih lebar, pinggul menyambung torso, sandal sol y=975 napak tanah
@@ -314,7 +324,9 @@ const batikDots = (p: Pen, y0: number, y1: number, x0: number, x1: number) => {
   }
 };
 type WarPose = "stand" | "call" | "point" | "hit" | "sit" | "whisper";
-const drawWarsi = (mouth: number, blink: number, expr: Expr, pose: WarPose) => (p: Pen) => {
+// hit: -1 pemukul turun, 0 terangkat siap, 1 KONTAK ujung pemukul menyentuh
+// badan kentongan (revisi bal 2026-12-25: "mbah warsinya ga mukul kentongan")
+const drawWarsi = (mouth: number, blink: number, expr: Expr, pose: WarPose, hit = 0) => (p: Pen) => {
   p.ol = 10;
   const head = (cy: number) => {
     p.poly([[272, cy + 70], [328, cy + 70], [328, cy + 132], [272, cy + 132]], WAR_SKIN, 0); // leher lebar
@@ -332,21 +344,30 @@ const drawWarsi = (mouth: number, blink: number, expr: Expr, pose: WarPose) => (
     p.ell(238, 952, 30, 15, WAR_SKIN, 6); p.ell(362, 952, 30, 15, WAR_SKIN, 6); // kaki bersimpuh di alas
     p.poly([[210, 760], [300, 760], [300, 975], [160, 975]], WAR_JARIK_D, 0);
     if (pose === "whisper") {
-      p.line([[232, 486], [200, 628], [268, 736]], WAR_KEBAYA_D, 30);
-      p.dot(274, 742, 13, WAR_SKIN);
-      p.line([[368, 486], [430, 580], [372, 408]], WAR_KEBAYA, 30); // tangan ke bibir
-      p.dot(368, 398, 13, WAR_SKIN);
-      p.line([[364, 392], [358, 356]], WAR_SKIN, 11, false);        // jari telunjuk di bibir
+      p.line([[232, 608], [200, 720], [268, 790]], WAR_KEBAYA_D, 30);
+      p.dot(274, 796, 13, WAR_SKIN);
+      p.line([[368, 608], [430, 660], [372, 530]], WAR_KEBAYA, 30); // tangan ke bibir
+      p.dot(368, 520, 13, WAR_SKIN);
+      p.line([[364, 514], [358, 478]], WAR_SKIN, 11, false);        // jari telunjuk di bibir
     } else {
-      p.line([[232, 486], [196, 640], [244, 748]], WAR_KEBAYA_D, 30);
-      p.line([[368, 486], [404, 640], [356, 748]], WAR_KEBAYA, 30);
-      p.dot(250, 754, 13, WAR_SKIN); p.dot(350, 754, 13, WAR_SKIN);
+      p.line([[232, 608], [196, 730], [244, 800]], WAR_KEBAYA_D, 30);
+      p.line([[368, 608], [404, 730], [356, 800]], WAR_KEBAYA, 30);
+      p.dot(250, 806, 13, WAR_SKIN); p.dot(350, 806, 13, WAR_SKIN);
     }
-    p.poly([[226, 446], [374, 446], [388, 620], [382, 776], [218, 776], [212, 620]], WAR_KEBAYA, 11);
-    p.poly([[300, 446], [374, 446], [388, 620], [382, 776], [300, 776]], WAR_KEBAYA_D, 0);
-    p.line([[300, 452], [300, 770]], "#1a2c24", 6, false);
-    p.poly([[214, 700], [386, 700], [384, 742], [216, 742]], "#7a2e2a", 7); // stagen/selendang pinggang
-    head(308);
+    p.poly([[226, 568], [374, 568], [388, 700], [382, 800], [218, 800], [212, 700]], WAR_KEBAYA, 11);
+    p.poly([[300, 568], [374, 568], [388, 700], [382, 800], [300, 800]], WAR_KEBAYA_D, 0);
+    p.line([[300, 574], [300, 794]], "#1a2c24", 6, false);
+    if (pose === "whisper") {
+      p.line([[232, 608], [202, 718], [268, 790]], WAR_KEBAYA_D, 28); p.dot(274, 796, 13, WAR_SKIN);
+      p.line([[368, 608], [428, 658], [372, 530]], WAR_KEBAYA, 28); p.dot(368, 520, 13, WAR_SKIN);
+      p.line([[364, 514], [358, 478]], WAR_SKIN, 11, false);
+    } else {
+      p.line([[232, 608], [198, 728], [246, 800]], WAR_KEBAYA_D, 28);
+      p.line([[368, 608], [402, 728], [354, 800]], WAR_KEBAYA, 28);
+      p.dot(252, 806, 13, WAR_SKIN); p.dot(348, 806, 13, WAR_SKIN);
+    }
+    p.poly([[214, 742], [386, 742], [384, 782], [216, 782]], "#7a2e2a", 7); // stagen
+    head(430);
     return;
   }
   // berdiri: jarik panjang sampai mata kaki
@@ -371,10 +392,22 @@ const drawWarsi = (mouth: number, blink: number, expr: Expr, pose: WarPose) => (
     p.line([[346, 330], [394, 478], [386, 598]], WAR_KEBAYA, 35);
     p.dot(387, 608, 13, WAR_SKIN);
   } else if (pose === "hit") {
-    p.line([[346, 330], [452, 300], [486, 176]], WAR_KEBAYA, 35); // lengan terangkat memukul
-    p.dot(488, 166, 14, WAR_SKIN);
-    p.line([[488, 166], [540, 84]], "#6e4a2a", 13);               // pemukul kentongan
-    p.ell(544, 78, 15, 15, "#8a6238", 6);
+    // siklus pukulan: siku/tangan/ujung pemukul diinterpolasi turun->angkat->kontak.
+    // Kontak: ujung pemukul (590,235) menempel badan kentongan di kanan Warsi
+    // (staging menaruh Warsi persis di kiri kentongan, dalam jangkauan).
+    const kf = (lo: [number, number], ra: [number, number], co: [number, number]): [number, number] => {
+      const seg = (a: [number, number], b: [number, number], u: number): [number, number] => {
+        const s = u * u * (3 - 2 * u); return [a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s];
+      };
+      return hit < 0 ? seg(ra, lo, Math.min(1, -hit)) : seg(ra, co, Math.min(1, hit));
+    };
+    const elbow = kf([410, 470], [425, 300], [448, 330]);
+    const hand = kf([405, 600], [445, 170], [498, 228]);
+    const tip = kf([470, 690], [488, 68], [594, 172]);
+    p.line([[346, 330], elbow, hand], WAR_KEBAYA, 35);              // lengan kanan memukul
+    p.line([hand, tip], "#a8763e", 18);                             // pemukul kayu
+    p.ell(tip[0], tip[1], 20, 20, "#c08a48", 6);                    // kepala pemukul
+    p.dot(hand[0], hand[1], 14, WAR_SKIN);                          // tangan menggenggam
   } else {
     p.line([[346, 330], [394, 478], [386, 598]], WAR_KEBAYA, 35);
     p.dot(387, 608, 13, WAR_SKIN);
@@ -405,12 +438,15 @@ const drawSari = (mouth: number, blink: number, expr: Expr, pose: SarPose) => (p
     p.poly([[214, 800], [386, 800], [424, 975], [176, 975]], SAR_SKIRT, 10);
     p.poly([[214, 800], [300, 800], [300, 975], [176, 975]], SAR_SKIRT_D, 0);
     p.ell(244, 954, 28, 15, SAR_SKIN, 6); p.ell(356, 954, 28, 15, SAR_SKIN, 6);
-    p.line([[234, 500], [202, 636], [252, 742]], SAR_TOP_D, 34);
-    p.line([[366, 500], [398, 636], [348, 742]], SAR_TOP, 34);
-    p.dot(258, 748, 13, SAR_SKIN); p.dot(342, 748, 13, SAR_SKIN);
-    p.poly([[228, 462], [372, 462], [384, 640], [378, 812], [222, 812], [216, 640]], SAR_TOP, 11);
-    p.poly([[300, 462], [372, 462], [384, 640], [378, 812], [300, 812]], SAR_TOP_D, 0);
-    head(322);
+    p.line([[234, 628], [202, 720], [252, 792]], SAR_TOP_D, 34);
+    p.line([[366, 628], [398, 720], [348, 792]], SAR_TOP, 34);
+    p.dot(258, 798, 13, SAR_SKIN); p.dot(342, 798, 13, SAR_SKIN);
+    p.poly([[228, 590], [372, 590], [384, 720], [378, 812], [222, 812], [216, 720]], SAR_TOP, 11);
+    p.poly([[300, 590], [372, 590], [384, 720], [378, 812], [300, 812]], SAR_TOP_D, 0);
+    p.line([[234, 628], [204, 718], [254, 792]], SAR_TOP_D, 32);
+    p.line([[366, 628], [396, 718], [346, 792]], SAR_TOP, 32);
+    p.dot(260, 798, 13, SAR_SKIN); p.dot(340, 798, 13, SAR_SKIN);
+    head(450);
     return;
   }
   if (pose === "play") {
@@ -657,6 +693,9 @@ export class World {
   private gapFeetMat: THREE.MeshBasicMaterial;
   private kerandaCloth: THREE.MeshLambertMaterial;
   private slitMat: THREE.MeshBasicMaterial;
+  private blanketProp = new THREE.Group();   // selimut+bantal+jepit kuning Sari (s14/s15)
+  private dipanShadow: THREE.Mesh;           // bayangan berat di atas dipan kosong (s10/s13)
+  private ropeStub: THREE.Mesh;              // sisa tali kentongan di balok (s07 sesudah putus)
   private leaves: THREE.Points;
   private leafBase: Float32Array;
 
@@ -907,7 +946,7 @@ export class World {
     const K = this.keranda;
     const kWood = lam("lamporKerandaWood", () => ({ color: "#3d2c1c" }));
     const kMetal = lam("lamporKerandaMetal", () => ({ color: "#6a7078" }));
-    const kCloth = lam("lamporKerandaCloth", () => ({ map: kerandaClothTex(), color: "#71876f" }));
+    const kCloth = lam("lamporKerandaCloth", () => ({ map: kerandaClothTex(), color: "#183324" }));
     this.kerandaCloth = kCloth as unknown as THREE.MeshLambertMaterial;
     const kGold = lam("lamporKerandaGold", () => ({ color: "#8f6f2e" }));
     const addK = (geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number, rz = 0) => {
@@ -971,6 +1010,35 @@ export class World {
       this.leaves.frustumCulled = false; this.leaves.layers.set(NOINK);
       R.add(this.leaves);
     }
+
+    // ---- properti revisi detail ----
+    { // selimut merah teronggok + bantal + jepit kuning tertinggal (N8)
+      const blMat = lam("lamporSelimut", () => ({ map: clothTex(), color: "#8e2f2a" }));
+      const bl = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.16, 0.72), blMat);
+      bl.position.set(61.2, 0.10, -0.55); bl.rotation.y = -0.12; bl.castShadow = true;
+      const lump = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 10), blMat);
+      lump.scale.set(1.25, 0.38, 0.8); lump.position.set(61.05, 0.17, -0.55); lump.castShadow = true;
+      const fold = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.05, 0.14),
+        lam("lamporSelimutLipat", () => ({ map: clothTex(), color: "#6e2420" })));
+      fold.position.set(61.2, 0.20, -0.38); fold.rotation.y = -0.12;
+      const pil = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.16, 0.42),
+        lam("lamporBantalSari", () => ({ map: clothTex(), color: "#e2d4ba" })));
+      pil.position.set(60.5, 0.10, -0.95); pil.rotation.y = 0.25; pil.castShadow = true;
+      const clip = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.045, 0.09),
+        new THREE.MeshBasicMaterial({ color: "#ffd84a" }));
+      clip.position.set(60.5, 0.205, -0.95); clip.rotation.y = 0.5;
+      this.blanketProp.add(bl, lump, fold, pil, clip); this.blanketProp.visible = false; R.add(this.blanketProp);
+    }
+    this.dipanShadow = new THREE.Mesh(new THREE.CircleGeometry(0.62, 24),
+      new THREE.MeshBasicMaterial({ map: poolTex(), color: "#04060c", transparent: true, opacity: 0, depthWrite: false }));
+    this.dipanShadow.rotation.x = -Math.PI / 2;
+    this.dipanShadow.position.set(IN.dipan[0], 0.635, IN.dipan[2] + 0.25);
+    this.dipanShadow.scale.set(0.85, 1.5, 1); this.dipanShadow.renderOrder = 2;
+    this.dipanShadow.layers.set(NOINK); R.add(this.dipanShadow);
+    this.ropeStub = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.011, 0.32, 6),
+      new THREE.MeshBasicMaterial({ color: "#8a7350" }));
+    this.ropeStub.position.set(5.82, 2.34, -6.45); this.ropeStub.rotation.z = 0.28;
+    this.ropeStub.visible = false; R.add(this.ropeStub);
 
     // ---- actors ----
     const standGeo = new THREE.PlaneGeometry(1.13, 1.88);
@@ -1099,10 +1167,26 @@ export class World {
       const m = take ? mouthAt(take, f) : 0, bl = blink(31);
       return { x, y, z, scale, bob, key: `darma|${pose}|${expr}|${m}|${bl}`, draw: drawDarma(m, bl, expr, pose) };
     };
-    const warsi = (pose: WarPose, expr: Expr, take: string | null, x: number, z: number, scale = 0.9, y = 0): Place => {
+    const warsi = (pose: WarPose, expr: Expr, take: string | null, x: number, z: number, scale = 0.9, y = 0, hit = 0): Place => {
       const m = take ? mouthAt(take, f) : 0, bl = blink(57);
-      return { x, y, z, scale, key: `warsi|${pose}|${expr}|${m}|${bl}`, draw: drawWarsi(m, bl, expr, pose) };
+      return { x, y, z, scale, key: `warsi|${pose}|${expr}|${m}|${bl}|${Math.round(hit * 20)}`, draw: drawWarsi(m, bl, expr, pose, hit) };
     };
+    // Pukulan kentongan sinkron mix (audio_part3.py): tok-tok mulai 5,2 dtk,
+    // pasangan +0,28 dtk, periode 1,15 dtk, berhenti 82,47 dtk (tali putus).
+    // hit=1 tepat di frame kontak bunyi; ayun turun 0,16 dtk, rebound 0,24 dtk.
+    const kentHit = (ff: number): number => {
+      const t = ff / FPS, start = 5.2, period = 1.15;
+      if (t < start) return -1 + smooth((t - 0.5) / 4.2); // angkat pemukul bersiap
+      const local = (t - start) % period;
+      let amt = 0;
+      for (const c of [0, 0.28]) for (const cc of [c, c + period]) {
+        const d = local - cc;
+        if (d >= -0.16 && d < 0) amt = Math.max(amt, smooth((d + 0.16) / 0.16));
+        else if (d >= 0 && d < 0.24) amt = Math.max(amt, 1 - smooth(d / 0.24));
+      }
+      return amt;
+    };
+    const kentSwingHit = () => 0.04 * Math.sin(f * 0.11) + 0.13 * kentHit(f - 2);
     const sari = (pose: SarPose, expr: Expr, take: string | null, x: number, z: number, scale = 0.68, y = 0, bob = 0): Place => {
       const m = take ? mouthAt(take, f) : 0, bl = expr === "empty" ? 0 : blink(13);
       return { x, y, z, scale, bob, key: `sari|${pose}|${expr}|${m}|${bl}`, draw: drawSari(m, bl, expr, pose) };
@@ -1120,7 +1204,8 @@ export class World {
     this.keranda.visible = false;
     (this.kerandaShadow.material as THREE.MeshBasicMaterial).opacity = 0;
     let kentSwing = Math.sin(f * 0.11) * 0.03 * (0.5 + wind); // ayun pelan kena angin
-    let gapK = 0, footK = 0, doorShake = 0, kentDrop = 0;
+    let gapK = 0, footK = 0, doorShake = 0, kentDrop = 0, dipanK = 0;
+    this.blanketProp.visible = false; this.ropeStub.visible = false;
     const kerandaAt = (x: number, y: number, z: number, yaw: number, scale = 1, bobAmp = 0.06) => {
       this.keranda.visible = true;
       this.keranda.position.set(x, y + Math.sin(f * 0.09) * bobAmp, z);
@@ -1142,18 +1227,21 @@ export class World {
 
     switch (kind) {
       case "s01_senja_kentongan":
-        warsiP = warsi("hit", "grave", null, 6.6, -6.0);
-        kentSwing = Math.sin(f * 0.55) * 0.30; break;
+        // Warsi persis di kiri kentongan (x5,85) dalam jangkauan pemukul,
+        // kaki napak tanah di depan pos; benar-benar memukul sinkron bunyi.
+        warsiP = warsi("hit", "grave", null, 5.08, -5.95, 0.93, 0, kentHit(f));
+        kentSwing = kentSwingHit(); break;
       case "s02_warsi_perintah":
-        warsiP = warsi("point", "grave", "WAR1", 6.6, -6.0);
-        kentSwing = Math.sin(f * 0.5) * 0.18; break;
+        // perintah sambil terus memukul (bunyi kentongan jalan terus di mix)
+        warsiP = warsi("hit", "grave", "WAR1", 5.08, -5.95, 0.93, 0, kentHit(f));
+        kentSwing = kentSwingHit(); break;
       case "s03_tikar_bertiga":
         darmaLieP = lie("darma", 60.3, 0.55, 0.82);
         sariLieP = lie("sari", 60.75, -0.85, 0.72);
-        warsiP = warsi("sit", "scared", null, 61.55, -1.95, 0.8);
+        warsiP = warsi("sit", "scared", null, 59.2, -2.0, 0.9); // dekat pintu, seperti penjaga
         break;
       case "s04_sari_takut":
-        sariP = sari("sit", "scared", "SAR1", 61.5, -0.95, 0.7);
+        sariP = sari("sit", "scared", "SAR1", 60.85, -0.85, 0.7);
         darmaP = darma("sit", "scared", null, 59.95, -0.85, 0.92);
         break;
       case "s05_darma_janji":
@@ -1163,15 +1251,21 @@ export class World {
       case "s06_riuh_mendekat": {
         const kx = -14 + 18 * glide(ur);
         kerandaAt(kx, 9.5, -26, 0, 1.1, 0.08);
-        kentSwing = Math.sin(f * 0.55) * 0.30; break; }
+        warsiP = warsi("hit", "grave", null, 5.08, -5.95, 0.93, 0, kentHit(f)); // kentongan menjawab
+        kentSwing = kentSwingHit(); break; }
       case "s07_tali_putus": {
-        // kentongan dipukul, lalu tali putus di tengah shot: jatuh ke lantai pos
-        const fall = smooth((ur - 0.42) / 0.10);
-        kentSwing = Math.sin(f * 0.55) * 0.30 * (1 - fall);
+        // Warsi memukul terus, lalu tali putus di tengah shot: kentongan
+        // jatuh ke lantai pos, lengan Warsi turun memegang pemukul.
+        const fall = smooth((ur - 0.356) / 0.045); // jatuh sinkron gedebuk 82,7 dtk
+        this.ropeStub.visible = fall > 0.05;
+        const hit = kentHit(f) * (1 - fall) - fall;
+        warsiP = warsi("hit", fall > 0.3 ? "scared" : "grave", null, 5.08, -5.95, 0.93, 0, hit);
+        kentSwing = kentSwingHit() * (1 - fall);
         kentDrop = fall * 1.62; break; }
       case "s08_warsi_diam":
         warsiP = warsi("whisper", "grave", "WAR2", 62.3, -1.05, 0.92);
         sariLieP = lie("sari", 61.16, -0.15, 0.74);
+        darmaLieP = lie("darma", 60.0, 0.15, 0.75);
         break;
       case "s09_langkah_genting": {
         const kx = -8 + 16 * glide(ur);
@@ -1180,10 +1274,11 @@ export class World {
         break; }
       case "s10_atas_dipan":
         sariLieP = lie("sari", 61.15, -0.7, 0.72);
-        gapK = 0.5; footK = 0.45; break;
+        dipanK = 0.55; break; // langkah berhenti tepat di atas dipan kosong
       case "s11_darma_bisik":
         darmaP = darma("sit", "scared", "DAR2", 59.95, -0.85, 0.92);
         sariLieP = lie("sari", 61.16, -0.15, 0.74);
+        warsiP = warsi("sit", "grave", null, 61.6, -1.35, 0.85); // Mbah yang dibisiki
         break;
       case "s12_warsi_nyari":
         warsiP = warsi("whisper", "grave", "WAR3", 62.3, -1.05, 0.92);
@@ -1192,36 +1287,45 @@ export class World {
       case "s13_welwo_telinga":
         darmaLieP = lie("darma", 60.3, 0.55, 0.82);
         sariLieP = lie("sari", 60.75, -0.85, 0.72);
-        gapK = 0.85 - 0.5 * ur; footK = 0.9 - 0.65 * ur; break;
+        dipanK = 0.45 + 0.35 * ur; // dipan berderit seperti diduduki
+        doorShake = knockShake([Math.round(141.98 * FPS), Math.round(145.98 * FPS)]); break;
       case "s14_darma_raba":
-        darmaP = darma("sit", "scared", "DAR3", 59.95, -0.85, 0.92);
+        darmaP = darma("reach", "scared", "DAR3", 59.95, -0.85, 0.92);
+        this.blanketProp.visible = true; // meraba selimut kosong Sari
         break;
       case "s15_tikar_kosong":
-        darmaP = darma("sit", "scared", null, 59.6, -0.95, 0.85);
-        warsiP = warsi("sit", "scared", null, 61.3, -1.25, 0.82);
+        darmaP = darma("reach", "scared", null, 59.6, -0.95, 0.85);
+        warsiP = warsi("sit", "scared", null, 61.45, -1.35, 0.82);
+        this.blanketProp.visible = true; // selimut hangat + jepit kuning di bantal
         break;
       case "s16_warsi_larang":
         warsiP = warsi("whisper", "grave", "WAR4", 62.3, -1.05, 0.92);
+        darmaP = darma("sit", "scared", null, 60.6, -0.3, 0.8);
+        this.blanketProp.visible = true;
         break;
       case "s17_darma_hilang":
         darmaP = darma("sit", "scared", "DAR4", 59.95, -0.85, 0.92);
+        warsiP = warsi("sit", "grave", null, 61.6, -1.35, 0.85);
+        this.blanketProp.visible = true;
         break;
       case "s18_keranda_berat": {
         const kx = -6.5 + 13 * glide(ur);
-        kerandaAt(kx, 6.9 + Math.sin(ur * Math.PI) * 0.2, -12.6, 0, 1.55, 0.03);
+        kerandaAt(kx, 6.55 + Math.sin(ur * Math.PI) * 0.08, -12.6, 0, 1.55, 0.015); // lebih berat: rendah, bob pelan
         shadowAt(kx * 0.94, 4.82, -11.05, 0.55 * Math.sin(Math.PI * clamp01(ur * 1.1)), 0.72, 1.25);
         break; }
       case "s19_warsi_cari":
         warsiP = warsi("whisper", "grave", "WAR5", 62.3, -1.05, 0.92);
-        darmaP = darma("sit", "scared", null, 59.6, -0.95, 0.85);
+        darmaP = darma("sit", "scared", null, 60.6, -0.3, 0.8);
+        this.blanketProp.visible = true;
         break;
       case "card": break;
       default: break;
     }
 
     // kain keranda menangkap cahaya bulan (glow s15 dari plandata)
-    const rim = this.keranda.visible ? 0.015 + glowAmp * 0.05 : 0;
-    this.kerandaCloth.emissive.setRGB(rim * 0.5, rim * 1.1, rim * 0.7);
+    const rim = this.keranda.visible ? 0.028 + glowAmp * 0.04 : 0;
+    this.kerandaCloth.emissive.setRGB(rim * 0.35, rim * 1.15, rim * 0.55);
+    (this.dipanShadow.material as THREE.MeshBasicMaterial).opacity = dipanK * 0.75;
     // kentongan swing + door gap/feet/shake
     this.kentonganPivot.position.y = 2.5 - kentDrop;
     this.kentonganPivot.rotation.x = kentSwing + kentDrop * 0.55;
