@@ -193,7 +193,7 @@ export const actorsAt = (f, T) => {
       const wide = f > 1885;
       add('penyidik', { seed: 32, expr: 'shock', L: 'up', R: 'up', headTilt: -8, bobAdd: laughBob(1) * 0.7 }, -0.62, 0.06, 3.35, HERO);
       add('penyidik2', { seed: 33, expr: 'shock', L: 'cheek', R: 'point', headTilt: -7 }, 0.62, 0.06, 3.3, HERO);
-      add('darma', { seed: 31, expr: 'shock', L: 'cheek', R: 'cheek', sweat: true, skin: '#f8e3c8' }, wide ? -1.18 : 0.0, 0.06, 1.1, MID);
+      add('darma', { seed: 31, expr: 'shock', L: 'cheek', R: 'cheek', sweat: true, skin: '#f8e3c8' }, wide ? -1.42 : 0.0, 0.06, wide ? 1.7 : 1.1, MID);
       break;
     }
     case 'pandang': {
@@ -262,7 +262,7 @@ export const actorsAt = (f, T) => {
       const handsAway = f > 3500;
       add('darma', { seed: 31, expr: 'nervous', L: handsAway ? 'up' : 'cheek', R: handsAway ? 'up' : 'cheek', sweat: true, headTilt: 4, look: -0.25 }, -0.58, 0.06, 3.3, HERO);
       add('penyidik', { seed: 32, expr: 'nervous', L: handsAway ? 'up' : 'hold', R: handsAway ? 'up' : 'point', clipboard: !handsAway, headTilt: 3, look: -0.25 }, 0.58, 0.06, 3.3, HERO);
-      add('pembantu', { seed: 34, expr: 'nervous', L: 'belly', R: 'belly', headTilt: 3, look: 0.2 }, 0.0, 0.06, -0.5, MID);
+      add('pembantu', { seed: 34, expr: 'nervous', L: 'belly', R: 'belly', headTilt: 3, look: -0.2 }, 1.12, 0.06, 3.2, 1.02);
       break;
     }
   }
