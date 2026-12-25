@@ -2463,7 +2463,7 @@ export const OUTFITS = {
   workB: { tunic: "#3f6a6f", skin: "#ecd0b6", cap: "#5b4a8a", moustache: "#4a3020" },
   raka: { tunic: "#1f8a8c", skin: "#f5c9a0", hair: "#241a14" },
   friend: { tunic: "#e0a32e", skin: "#c99067", hair: "#17110d", stout: true },
-  officer: { tunic: "#274b73", skin: "#ecd0b6", cap: "#1d3a5c" },
+  officer: { tunic: "#274b73", skin: "#ecd0b6", cap: "#1d3a5c", badge: true },
   barista: { tunic: "#7a4a2a", skin: "#f5c9a0", cap: "#2e7f86", apron: "#f1ead8" },
   ojek: { tunic: "#3d9b4f", skin: "#c99067", cap: "#2b2b30" },
   passA: { tunic: "#c25a7a", skin: SKIN, hair: "#2b211c", dress: "#8a5aa8" },
@@ -2472,14 +2472,14 @@ export const OUTFITS = {
   ibu: { tunic: "#c25a7a", skin: "#f5c9a0", hijab: "#8a5aa8", dress: "#7a4a8a", stout: true },
   bapak: { tunic: "#3f6a6f", skin: "#c99067", hair: "#17110d", moustache: "#17110d", stout: true },
   anak: { tunic: "#f1ead8", skin: "#f5c9a0", cap: "#c0302c" },
-  polisi: { tunic: "#274b73", skin: "#c99067", cap: "#1d3a5c" },
+  polisi: { tunic: "#274b73", skin: "#c99067", cap: "#1d3a5c", badge: true },
   doll: { tunic: "#f06414", skin: "#ffd9a8", cap: "#274b73" },
   pemuda: { tunic: "#5d8a3a", skin: "#c99067", hair: "#241a14" },
   pedagang: { tunic: "#d9a441", skin: "#c99067", cap: "#5b4a8a", apron: "#f1ead8" },
   sopir: { tunic: "#8a5d3b", skin: "#ecd0b6", hair: "#2b211c" },
   darma: { tunic: "#7a3b5e", skin: "#f5c9a0", hair: "#241a14", moustache: "#241a14", stout: true },
-  penyidik: { tunic: "#24304d", skin: "#c99067", cap: "#1a2338" },
-  penyidik2: { tunic: "#31456e", skin: "#f5c9a0", hair: "#17110d" },
+  penyidik: { tunic: "#24304d", skin: "#c99067", cap: "#1a2338", badge: true },
+  penyidik2: { tunic: "#31456e", skin: "#f5c9a0", hair: "#17110d", badge: true },
   pembantu: { tunic: "#d9a441", skin: "#f5c9a0", hijab: "#2e7f86", dress: "#8a5d3b", apron: "#f1ead8" },
 };
 
@@ -2665,6 +2665,19 @@ export const romanFront = (p, key, opts = {}) => {
       for (let k = 0; k < 3; k++) p.dot(tcx, chin + (0.34 + k * 0.2) * HH, 3.4 * u, "#f6f8fa");
       p.poly(rrect(tcx + 0.34 * T.a, chin + 0.36 * HH, tcx + 0.72 * T.a, chin + 0.62 * HH, 3 * u), mix(O.tunic, INK, 0.18), 1.8 * u);
       p.stroke([[tcx + 0.34 * T.a, chin + 0.44 * HH], [tcx + 0.72 * T.a, chin + 0.44 * HH]], 1.8 * u, mix(O.tunic, INK, 0.45));
+      if (O.badge) { // badge polisi generik di dada kiri penonton: perisai emas + bintang + pita POLISI, tanpa logo lembaga nyata
+        const bx = tcx - 0.52 * T.a, by = chin + 0.3 * HH;
+        const shield = [[bx - 0.24 * T.a, by], [bx + 0.24 * T.a, by], [bx + 0.24 * T.a, by + 0.17 * HH], [bx, by + 0.3 * HH], [bx - 0.24 * T.a, by + 0.17 * HH]];
+        p.poly(shield, "#d9a845", 2.6 * u);
+        const inner = [[bx - 0.17 * T.a, by + 0.025 * HH], [bx + 0.17 * T.a, by + 0.025 * HH], [bx + 0.17 * T.a, by + 0.155 * HH], [bx, by + 0.255 * HH], [bx - 0.17 * T.a, by + 0.155 * HH]];
+        p.poly(inner, "#1d3a5c", 1.6 * u);
+        const star = []; for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = (k % 2 ? 0.045 : 0.105) * HH; star.push([bx + Math.cos(a) * r, by + 0.13 * HH + Math.sin(a) * r]); }
+        p.poly(star, "#f4c95d", 1.4 * u);
+        p.poly(rrect(bx - 0.37 * T.a, by + 0.32 * HH, bx + 0.37 * T.a, by + 0.44 * HH, 3 * u), "#d9a845", 2.2 * u);
+        const gbd = p.g; gbd.save(); gbd.translate(bx, by + 0.38 * HH);
+        gbd.fillStyle = "#241726"; gbd.font = `900 ${Math.round(7.4 * u)}px Arial Black, Arial`; gbd.textAlign = "center"; gbd.textBaseline = "middle";
+        gbd.fillText("POLISI", 0, 0); gbd.restore();
+      }
       if (opts.doll) { // harness parasut + jahitan + label vendor: terbaca BONEKA IKLAN, bukan manusia
         for (const sd of [-1, 1]) p.band([[tcx + sd * 0.52 * T.a, chin - 0.02 * HH], [tcx - sd * 0.3 * T.a, torsoBot - 0.3 * HH]], "#274b73", 0.13 * HH, 1.6 * u);
         p.band([[tcx - 1.2 * T.a, torsoBot - 0.34 * HH], [tcx + 1.2 * T.a, torsoBot - 0.34 * HH]], "#274b73", 0.11 * HH, 1.6 * u);
@@ -2799,10 +2812,13 @@ export const romanFront = (p, key, opts = {}) => {
     p.ell(hx - 6 * u, hy + 8 * u, 8 * u, 8 * u, "#fff8e0", 1.8 * u);
     p.stroke([[hx - 6 * u, hy + 8 * u], [hx - 6 * u, hy + 2 * u]], 2 * u); p.stroke([[hx - 6 * u, hy + 8 * u], [hx - 1 * u, hy + 10 * u]], 2 * u);
   }
-  if (opts.sweat) for (const sd of [-1, 1]) for (let k = 0; k < 2; k++) {
-    const sx2 = cx + sd * (H.a + 12 * u + k * 10 * u), sy2 = hc - 30 * u + k * 34 * u;
-    p.poly([[sx2, sy2 - 14 * u], [sx2 + 7 * u, sy2 + 6 * u], [sx2 - 7 * u, sy2 + 6 * u]], "#7ec8f2", 2 * u);
-    p.ell(sx2, sy2 + 6 * u, 7 * u, 6 * u, "#7ec8f2", 0);
+  if (opts.sweat) { // keringat kecil nempel pelipis: 2 tetes saja, meluncur pelan ikut bob, bukan tetesan melayang
+    const slide = (Math.abs(bob) * 260 % 7) * u;
+    for (const [sd, dy] of [[1, 0], [-1, 9]]) {
+      const sx2 = cx + sd * (H.a - 9 * u), sy2 = hc - 16 * u + dy * u + slide;
+      p.poly([[sx2, sy2 - 7 * u], [sx2 + 3.6 * u, sy2 + 3 * u], [sx2 - 3.6 * u, sy2 + 3 * u]], "#a8dcf5", 1.4 * u);
+      p.ell(sx2, sy2 + 3 * u, 3.6 * u, 3.2 * u, "#a8dcf5", 0);
+    }
   }
   if (opts.motor) { // front-view motorbike in card space; both hands end on the grips
     const gy = torsoBot + 0.28 * HH;

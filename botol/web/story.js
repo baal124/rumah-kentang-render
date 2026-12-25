@@ -272,8 +272,8 @@ export const fxAt = (f, T) => {
   const S = shotAt(f), out = [];
   if (S.id === 'isiuang' && f >= 1536 && f < 1596) { const t = q((f - 1536) / 60, 2); out.push(FX('burst' + t, (p) => T.fxBurst(p, t, '#ffd83d'), [-0.15, 1.05, 3.0], 1.15)); }
   if (S.id === 'gunungan' && f >= 1878 && f < 1948) { const t = q((f - 1878) / 70, 2); out.push(FX('burstG' + t, (p) => T.fxBurst(p, t, '#ffd83d'), [0, 0.9, -0.4], 1.9)); }
-  if (S.id === 'mejamakan') { const t = q(((f - S.a) / 52) % 1, 2); out.push(FX('ring' + t, (p) => T.fxRing(p, t, '#7ec8f2'), [0, 0.72, 1.55], 1.05)); }
-  if (S.id === 'hook') { const t = q(((f - S.a) / 56) % 1, 2); out.push(FX('ringH' + t, (p) => T.fxRing(p, t, '#f4c95d'), [0.05, 1.0, 3.0], 1.0)); }
+  if (S.id === 'mejamakan') { const t = q(((f - S.a) / 52) % 1, 2); out.push(FX('ring' + t, (p) => T.fxRing(p, t, '#7ec8f2'), [0, 1.02, 1.55], 0.5)); }
+  if (S.id === 'hook') { const t = q(((f - S.a) / 56) % 1, 2); out.push(FX('ringH' + t, (p) => T.fxRing(p, t, '#f4c95d'), [0.05, 0.88, 3.0], 0.55)); }
   if (S.id === 'lupa') { const t = q(((f - S.a) / 60) % 1, 2); out.push(FX('stars' + t, (p) => T.fxStars(p, t), [0, 2.0, 1.2], 0.8)); }
   return out;
 };
