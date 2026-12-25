@@ -51,12 +51,12 @@ const CAMS = {
   hampirbuang: [{ f: 2897, pos: [-0.3, 2.05, 9.6], look: [-0.15, 1.88, -4], fov: 42 }, { f: 2970, pos: [0.3, 1.95, 8.7], look: [0.15, 1.8, -4], fov: 42 }, { f: 3050, pos: [0, 2.1, 9.8], look: [0, 1.9, -4], fov: 43 }],
   getir: [{ f: 3051, pos: [0.25, 2.05, 9.8], look: [0.15, 1.88, -4], fov: 42 }, { f: 3206, pos: [0.3, 1.92, 8.8], look: [0.28, 1.78, -4], fov: 41 }],
   sapu: [{ f: 3207, pos: [-0.3, 2.0, 9.4], look: [-0.15, 1.85, -4], fov: 42 }, { f: 3401, pos: [0.2, 1.95, 8.8], look: [0.1, 1.8, -4], fov: 42 }],
-  mejamakan: [{ f: 3402, pos: [0, 2.2, 11.4], look: [0, 1.95, -4], fov: 43 }, { f: 3617, pos: [0, 1.92, 8.75], look: [0, 1.72, -3], fov: 40 }],
+  mejamakan: [{ f: 3402, pos: [0, 2.2, 11.4], look: [0, 1.95, -4], fov: 43 }, { f: 3617, pos: [0, 1.92, 9.05], look: [0, 1.72, -3], fov: 40 }],
 };
 const KICKS = [{ f: 1540, a: 0.035 }, { f: 1885, a: 0.03 }, { f: 2995, a: 0.025 }];
 export const camAt = (f) => {
   const S = shotAt(f), c = camFromKeys(CAMS[S.id], f, { kicks: KICKS });
-  c.flash = (S.id === 'malam' && (f % 47) < 4) ? 0.4 : 0;
+  c.flash = (S.id === 'malam' && (f % 47) < 4) ? 0.16 : 0;
   c.shadowAt = [0, 1.2, -2];
   return c;
 };
@@ -79,7 +79,7 @@ const bannerAt = (f) => {
 };
 export const worldAt = (f) => {
   const S = shotAt(f);
-  const W = { set: 'warehouse', door: 1, flap: 0, pile: 0, flutter: 0, ...bannerAt(f) };
+  const W = { set: 'warehouse', door: 1, doorShow: ['gudangbuka', 'kardus'].includes(S.id), flap: 0, pile: 0, flutter: 0, ...bannerAt(f) };
   switch (S.id) {
     case 'hook': case 'sambut': W.set = 'living'; break;
     case 'sederhana': case 'mejamakan': W.set = 'dining'; break;
@@ -124,7 +124,7 @@ export const actorsAt = (f, T) => {
       break;
     }
     case 'tetangga': {
-      add('ibu', { seed: 12, expr: 'shock', L: 'cheek', R: 'point', headTilt: -6, look: 0.35 }, -0.62, 0.06, 3.35, HERO);
+      add('ibu', { seed: 12, expr: 'shock', L: 'cheek', R: 'point', headTilt: -6, look: 0.35 }, -0.55, 0.06, 3.35, HERO);
       add('bapak', { seed: 13, expr: 'nervous', L: 'temple', R: 'point', swirl: f * 0.3, headTilt: -5 }, 0.05, 0.06, 1.1, MID);
       add('darma', { seed: 31, expr: 'grin', L: 'wave', R: 'holdUp', watch: true, wv: f * 0.35 }, 0.72, 0.06, 3.3, HERO);
       break;
@@ -260,8 +260,8 @@ export const actorsAt = (f, T) => {
     }
     case 'mejamakan': {
       const handsAway = f > 3500;
-      add('darma', { seed: 31, expr: 'nervous', L: handsAway ? 'up' : 'cheek', R: handsAway ? 'up' : 'cheek', sweat: true, headTilt: 4, look: -0.25 }, -0.68, 0.06, 3.3, HERO);
-      add('penyidik', { seed: 32, expr: 'nervous', L: handsAway ? 'up' : 'hold', R: handsAway ? 'up' : 'point', clipboard: !handsAway, headTilt: 3, look: -0.25 }, 0.68, 0.06, 3.3, HERO);
+      add('darma', { seed: 31, expr: 'nervous', L: handsAway ? 'up' : 'cheek', R: handsAway ? 'up' : 'cheek', sweat: true, headTilt: 4, look: -0.25 }, -0.58, 0.06, 3.3, HERO);
+      add('penyidik', { seed: 32, expr: 'nervous', L: handsAway ? 'up' : 'hold', R: handsAway ? 'up' : 'point', clipboard: !handsAway, headTilt: 3, look: -0.25 }, 0.58, 0.06, 3.3, HERO);
       add('pembantu', { seed: 34, expr: 'nervous', L: 'hold', R: 'hold', broom: true, headTilt: 3, look: -0.2 }, -1.22, 0.06, 1.0, MID);
       break;
     }

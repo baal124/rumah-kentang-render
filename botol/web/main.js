@@ -309,7 +309,7 @@ const interior = (g, wallCol, floorMat) => {
 {
   const g = interior(sets.warehouse, '#cfc4ae', texM(P.paving(47), 12, 9));
   // pintu gudang membuka (pivot engsel kiri)
-  anim.doorPivot = new THREE.Group(); anim.doorPivot.position.set(-1.15, 0, -1.15); g.add(anim.doorPivot);
+  anim.doorPivot = new THREE.Group(); anim.doorPivot.position.set(-1.15, 0, -3.4); g.add(anim.doorPivot);
   add(tbox(2.3, 3.6, 0.14, 1), M.woodD, 1.15, 1.8, 0, anim.doorPivot);
   add(tbox(1.9, 3.15, 0.06, 1), M.wood, 1.15, 1.8, 0.09, anim.doorPivot, { cast: false });
   add(new THREE.SphereGeometry(0.09, 10, 8), M.yellow, 2.05, 1.7, 0.16, anim.doorPivot, { cast: false });
@@ -337,8 +337,8 @@ const interior = (g, wallCol, floorMat) => {
   anim.bulb = add(new THREE.SphereGeometry(0.17, 14, 11), M.yellow, 0, -1.28, 0, anim.bulbPivot, { cast: false });
   add(new THREE.CylinderGeometry(0.07, 0.09, 0.14, 10), M.metalD, 0, -1.08, 0, anim.bulbPivot, { cast: false });
   // gunungan gulungan uang (tumbuh saat twist)
-  anim.pile = new THREE.Group(); anim.pile.position.set(0, 0, -0.55); g.add(anim.pile);
-  const mound = add(new THREE.ConeGeometry(1.45, 1.05, 22), M.moneyGreen, 0, 0.5, 0, anim.pile);
+  anim.pile = new THREE.Group(); anim.pile.position.set(0, 0, -0.9); g.add(anim.pile);
+  const mound = add(new THREE.ConeGeometry(1.12, 1.55, 22), M.moneyGreen, 0, 0.75, 0, anim.pile);
   for (let k = 0; k < 46; k++) { const a = k * 2.399, rr = 0.25 + (k % 9) * 0.13, yy = Math.max(0.08, 1.02 - rr * 0.62);
     const roll = add(new THREE.CylinderGeometry(0.075, 0.075, 0.34, 10), k % 3 ? M.moneyGreen : M.moneyPink,
       Math.cos(a) * rr, yy, Math.sin(a) * rr * 0.72, anim.pile, { cast: false });
@@ -489,7 +489,7 @@ function worldState(S, f) {
   if (anim.clockM) anim.clockM.rotation.z = -f * 0.021;
   if (anim.clockH) anim.clockH.rotation.z = -2.1 - f * 0.0018;
   if (anim.windowCar) anim.windowCar.position.x = -4.6 + ((f * 0.045) % 3.6);
-  if (anim.doorPivot) anim.doorPivot.rotation.y = -(S.door || 0) * 1.85;
+  if (anim.doorPivot) { anim.doorPivot.rotation.y = -(S.door || 0) * 1.85; anim.doorPivot.visible = S.doorShow !== false; }
   anim.flaps.forEach((p, i) => { const t = Math.max(0, Math.min(1, (S.flap || 0) * 1.6 - i * 0.12)); p.rotation.z = p.userData.sd * t * 2.25; });
   if (anim.pile) { const s = Math.max(0.001, (S.pile || 0) * 1.3); anim.pile.scale.set(s, s, s); anim.pile.visible = (S.pile || 0) > 0.02; }
   anim.bills.forEach((b) => { const k = b.userData.k, on = (S.flutter || 0) > 0;
