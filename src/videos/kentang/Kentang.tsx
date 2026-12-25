@@ -114,7 +114,7 @@ const FadeAndCard: React.FC<{ f: number }> = ({ f }) => {
         <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", opacity: cardIn * (1 - outro) }}>
           <div style={{ fontFamily: "Georgia, 'DejaVu Serif', serif", color: "#e8e2d4", fontSize: 44, letterSpacing: 6, fontWeight: "bold", textAlign: "center" }}>BERSAMBUNG</div>
           <div style={{ width: 72, height: 2, background: "#6e6250", marginTop: 34 }} />
-          <div style={{ fontFamily: "DejaVu Sans, sans-serif", color: "#9a8f7a", fontSize: 25, marginTop: 30, letterSpacing: 3, textAlign: "center" }}>LAMPOR — PART 2</div>
+          <div style={{ fontFamily: "DejaVu Sans, sans-serif", color: "#9a8f7a", fontSize: 25, marginTop: 30, letterSpacing: 3, textAlign: "center" }}>LAMPOR — PART 3</div>
           <div style={{ fontFamily: "DejaVu Sans, sans-serif", color: "#5d5648", fontSize: 19, marginTop: 16, letterSpacing: 2, textAlign: "center" }}>MALAM TERARSIP</div>
         </AbsoluteFill>
       )}

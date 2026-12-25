@@ -1072,7 +1072,7 @@ export class World {
     }
 
     // ---- wind: beringin sway + daun beterbangan ----
-    const wind = kind === "s18_senja_kentongan" ? 1 : kind === "s08_rombo_pergi" || kind === "s19_warsi_lantai" ? 0.55 : kind === "s16_sari_main" ? 0.35 : 0.16;
+    const wind = kind === "s01_senja_kentongan" ? 1 : kind === "s06_riuh_mendekat" || kind === "s02_warsi_perintah" ? 0.55 : 0.16;
     this.canopy.rotation.z = Math.sin(f * 0.045) * 0.012 * (0.4 + wind);
     this.canopy.rotation.x = Math.sin(f * 0.037 + 1.3) * 0.008 * (0.4 + wind);
     {
@@ -1087,7 +1087,7 @@ export class World {
           bz + drift * 2.0 * wind);
       }
       pos.needsUpdate = true;
-      (this.leaves.material as THREE.PointsMaterial).opacity = kind === "s18_senja_kentongan" ? 0.9 : wind > 0.4 ? 0.45 : 0;
+      (this.leaves.material as THREE.PointsMaterial).opacity = kind === "s01_senja_kentongan" ? 0.9 : wind > 0.4 ? 0.45 : 0;
     }
 
     // ================= staging =================
@@ -1120,7 +1120,7 @@ export class World {
     this.keranda.visible = false;
     (this.kerandaShadow.material as THREE.MeshBasicMaterial).opacity = 0;
     let kentSwing = Math.sin(f * 0.11) * 0.03 * (0.5 + wind); // ayun pelan kena angin
-    let gapK = 0, footK = 0, doorShake = 0;
+    let gapK = 0, footK = 0, doorShake = 0, kentDrop = 0;
     const kerandaAt = (x: number, y: number, z: number, yaw: number, scale = 1, bobAmp = 0.06) => {
       this.keranda.visible = true;
       this.keranda.position.set(x, y + Math.sin(f * 0.09) * bobAmp, z);
@@ -1141,79 +1141,79 @@ export class World {
     };
 
     switch (kind) {
-      case "s01_pintu":
-        sariP = sari("reach", "empty", null, 58.60, -3.98, 0.7);
-        darmaP = darma("sit", "scared", null, 59.6, -0.95, 0.85);
-        warsiP = warsi("sit", "scared", null, 61.3, -1.25, 0.82);
-        gapK = 0.9; footK = 0.85; break;
-      case "s02_darma_tahan":
+      case "s01_senja_kentongan":
+        warsiP = warsi("hit", "grave", null, 6.6, -6.0);
+        kentSwing = Math.sin(f * 0.55) * 0.30; break;
+      case "s02_warsi_perintah":
+        warsiP = warsi("point", "grave", "WAR1", 6.6, -6.0);
+        kentSwing = Math.sin(f * 0.5) * 0.18; break;
+      case "s03_tikar_bertiga":
+        darmaLieP = lie("darma", 60.3, 0.55, 0.82);
+        sariLieP = lie("sari", 60.75, -0.85, 0.72);
+        warsiP = warsi("sit", "scared", null, 61.55, -1.95, 0.8);
+        break;
+      case "s04_sari_takut":
+        sariP = sari("sit", "scared", "SAR1", 61.5, -0.95, 0.7);
+        darmaP = darma("sit", "scared", null, 59.95, -0.85, 0.92);
+        break;
+      case "s05_darma_janji":
         darmaP = darma("sit", "scared", "DAR1", 59.95, -0.85, 0.92);
-        sariP = sari("sit", "empty", null, 61.5, -0.95, 0.7);
-        gapK = 0.8; footK = 0.7; break;
-      case "s03_warsi_larang":
-        warsiP = warsi("whisper", "grave", "WAR1", 62.3, -1.05, 0.92);
         sariLieP = lie("sari", 61.16, -0.15, 0.74);
-        gapK = 0.7; footK = 0.55; break;
-      case "s04_welwo":
-        sariP = sari("stand", "empty", null, 59.15, -3.55, 0.68);
-        gapK = 0.85 - 0.5 * ur; footK = 0.9 - 0.65 * ur; break;
-      case "s05_naik_genting": {
+        break;
+      case "s06_riuh_mendekat": {
+        const kx = -14 + 18 * glide(ur);
+        kerandaAt(kx, 9.5, -26, 0, 1.1, 0.08);
+        kentSwing = Math.sin(f * 0.55) * 0.30; break; }
+      case "s07_tali_putus": {
+        // kentongan dipukul, lalu tali putus di tengah shot: jatuh ke lantai pos
+        const fall = smooth((ur - 0.42) / 0.10);
+        kentSwing = Math.sin(f * 0.55) * 0.30 * (1 - fall);
+        kentDrop = fall * 1.62; break; }
+      case "s08_warsi_diam":
+        warsiP = warsi("whisper", "grave", "WAR2", 62.3, -1.05, 0.92);
+        sariLieP = lie("sari", 61.16, -0.15, 0.74);
+        break;
+      case "s09_langkah_genting": {
         const kx = -8 + 16 * glide(ur);
         kerandaAt(kx, 7.3, -13.6, 0, 1.3, 0.05);
         shadowAt(kx * 0.94, 4.82, -11.05, 0.58 * Math.sin(Math.PI * clamp01(ur * 1.15)), 0.72, 1.1);
         break; }
-      case "s06_keranda_kosong": {
-        const kx = -6.5 + 13 * glide(ur);
-        kerandaAt(kx, 6.9 + Math.sin(ur * Math.PI) * 0.35, -12.6, 0, 1.55, 0.05);
-        shadowAt(kx * 0.94, 4.82, -11.05, 0.5 * Math.sin(Math.PI * clamp01(ur * 1.1)), 0.72, 1.25);
-        break; }
-      case "s07_warsi_kosong":
-        warsiP = warsi("whisper", "grave", "WAR2", 62.3, -1.05, 0.92);
+      case "s10_atas_dipan":
+        sariLieP = lie("sari", 61.15, -0.7, 0.72);
+        gapK = 0.5; footK = 0.45; break;
+      case "s11_darma_bisik":
+        darmaP = darma("sit", "scared", "DAR2", 59.95, -0.85, 0.92);
         sariLieP = lie("sari", 61.16, -0.15, 0.74);
         break;
-      case "s08_rombo_pergi": {
-        const kx = -3 + 15 * glide(ur);
-        kerandaAt(kx, 9.5 + 3.5 * ur, -26 - 8 * ur, 0, 1.5 - 0.5 * ur, 0.08);
-        kentSwing = Math.sin(f * 0.5) * 0.22 * ur;
+      case "s12_warsi_nyari":
+        warsiP = warsi("whisper", "grave", "WAR3", 62.3, -1.05, 0.92);
+        sariLieP = lie("sari", 61.16, -0.15, 0.74);
+        break;
+      case "s13_welwo_telinga":
+        darmaLieP = lie("darma", 60.3, 0.55, 0.82);
+        sariLieP = lie("sari", 60.75, -0.85, 0.72);
+        gapK = 0.85 - 0.5 * ur; footK = 0.9 - 0.65 * ur; break;
+      case "s14_darma_raba":
+        darmaP = darma("sit", "scared", "DAR3", 59.95, -0.85, 0.92);
+        break;
+      case "s15_tikar_kosong":
+        darmaP = darma("sit", "scared", null, 59.6, -0.95, 0.85);
+        warsiP = warsi("sit", "scared", null, 61.3, -1.25, 0.82);
+        break;
+      case "s16_warsi_larang":
+        warsiP = warsi("whisper", "grave", "WAR4", 62.3, -1.05, 0.92);
+        break;
+      case "s17_darma_hilang":
+        darmaP = darma("sit", "scared", "DAR4", 59.95, -0.85, 0.92);
+        break;
+      case "s18_keranda_berat": {
+        const kx = -6.5 + 13 * glide(ur);
+        kerandaAt(kx, 6.9 + Math.sin(ur * Math.PI) * 0.2, -12.6, 0, 1.55, 0.03);
+        shadowAt(kx * 0.94, 4.82, -11.05, 0.55 * Math.sin(Math.PI * clamp01(ur * 1.1)), 0.72, 1.25);
         break; }
-      case "s09_sawah_kabut":
-        wiryoP = wiryo("empty", null, 7.55, 0.35, 0.92, 0.28);
-        break;
-      case "s10_darma_sawah":
-        darmaP = darma("gesture", "worried", "DAR2", 5.35, 1.9, 0.94, 0.10);
-        wiryoP = wiryo("empty", null, 7.55, 0.35, 0.92, 0.28);
-        break;
-      case "s11_wiryo":
-        wiryoP = wiryo("empty", "WIR1", 7.55, 0.35, 0.95, 0.28);
-        break;
-      case "s12_wiryo_linglung":
-        darmaP = darma("stand", "worried", null, 5.35, 1.9, 0.94, 0.10);
-        wiryoP = wiryo("empty", null, 7.55, 0.35, 0.92, 0.28);
-        break;
-      case "s13_warsi_sapar":
-        warsiP = warsi("point", "grave", "WAR3", 6.6, -6.0);
-        break;
-      case "s14_darma_isi":
-        darmaP = darma("stand", "scared", "DAR3", -0.3, PORCH[2] + 0.1, 0.94, 0.16);
-        break;
-      case "s15_warsi_welwo":
-        warsiP = warsi("point", "grave", "WAR4", 6.6, -6.0);
-        kentSwing = Math.sin(f * 0.5) * 0.18;
-        break;
-      case "s16_sari_main": {
-        sariP = sari("play", "happy", null, YARD[0], YARD[2], 0.68, 0, Math.abs(Math.sin(f * 0.16)) * 0.02);
-        darmaP = darma("stand", "worried", null, -0.75, PORCH[2] + 0.15, 0.94, 0.16);
-        break; }
-      case "s17_sari_bola":
-        sariP = sari("play", "happy", "SAR1", YARD[0], YARD[2], 0.72, 0, Math.abs(Math.sin(f * 0.16)) * 0.02);
-        break;
-      case "s18_senja_kentongan":
-        warsiP = warsi("hit", "grave", null, 6.6, -6.0);
-        kentSwing = Math.sin(f * 0.55) * 0.30;
-        break;
-      case "s19_warsi_lantai":
-        warsiP = warsi("hit", "grave", "WAR5", 6.6, -6.0);
-        kentSwing = Math.sin(f * 0.55) * 0.30;
+      case "s19_warsi_cari":
+        warsiP = warsi("whisper", "grave", "WAR5", 62.3, -1.05, 0.92);
+        darmaP = darma("sit", "scared", null, 59.6, -0.95, 0.85);
         break;
       case "card": break;
       default: break;
@@ -1223,7 +1223,8 @@ export class World {
     const rim = this.keranda.visible ? 0.015 + glowAmp * 0.05 : 0;
     this.kerandaCloth.emissive.setRGB(rim * 0.5, rim * 1.1, rim * 0.7);
     // kentongan swing + door gap/feet/shake
-    this.kentonganPivot.rotation.x = kentSwing;
+    this.kentonganPivot.position.y = 2.5 - kentDrop;
+    this.kentonganPivot.rotation.x = kentSwing + kentDrop * 0.55;
     this.kentonganPivot.rotation.z = kentSwing * 0.35;
     const gapTotal = clamp01(gapK + glowAmp * 0.45);
     this.gapGlowMat.opacity = gapTotal * 0.5 * (0.9 + 0.1 * Math.sin(f * 0.23));
