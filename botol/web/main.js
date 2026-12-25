@@ -339,12 +339,12 @@ const interior = (g, wallCol, floorMat) => {
   // gunungan gulungan uang (tumbuh saat twist)
   anim.pile = new THREE.Group(); anim.pile.position.set(0, 0, -0.9); g.add(anim.pile);
   const mound = add(new THREE.ConeGeometry(1.12, 1.55, 22), M.moneyGreen, 0, 0.75, 0, anim.pile);
-  for (let k = 0; k < 46; k++) { const a = k * 2.399, rr = 0.25 + (k % 9) * 0.13, yy = Math.max(0.08, 1.02 - rr * 0.62);
-    const roll = add(new THREE.CylinderGeometry(0.075, 0.075, 0.34, 10), k % 3 ? M.moneyGreen : M.moneyPink,
+  for (let k = 0; k < 46; k++) { const a = k * 2.399, rr = 0.25 + (k % 9) * 0.13, yy = Math.max(0.1, 1.5 - rr * 1.12);
+    const roll = add(new THREE.CylinderGeometry(0.105, 0.105, 0.4, 10), k % 3 ? M.moneyGreen : M.moneyPink,
       Math.cos(a) * rr, yy, Math.sin(a) * rr * 0.72, anim.pile, { cast: false });
     roll.rotation.set(Math.sin(k * 1.7) * 0.9, k, Math.cos(k * 2.3) * 0.9); }
-  for (let k = 0; k < 14; k++) { const bill = add(new THREE.PlaneGeometry(0.42, 0.2), k % 2 ? M.billGreen : M.billPink,
-      Math.cos(k * 1.9) * 0.8, 0.55 + (k % 5) * 0.16, Math.sin(k * 1.9) * 0.55, anim.pile, { cast: false });
+  for (let k = 0; k < 34; k++) { const bill = add(new THREE.PlaneGeometry(0.42, 0.2), k % 2 ? M.billGreen : M.billPink,
+      Math.cos(k * 1.9) * 0.8, 0.35 + (k % 7) * 0.17, Math.sin(k * 1.9) * 0.55, anim.pile, { cast: false });
     bill.rotation.set(-0.7 + (k % 3) * 0.3, k * 0.8, 0.2); bill.userData.ndSkip = true; }
   // uang beterbangan (hidup saat twist)
   for (let k = 0; k < 16; k++) { const bill = add(new THREE.PlaneGeometry(0.4, 0.19), k % 2 ? M.billPink : M.billGreen, 0, -5, 0, g, { cast: false });

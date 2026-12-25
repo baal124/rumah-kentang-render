@@ -262,7 +262,7 @@ export const actorsAt = (f, T) => {
       const handsAway = f > 3500;
       add('darma', { seed: 31, expr: 'nervous', L: handsAway ? 'up' : 'cheek', R: handsAway ? 'up' : 'cheek', sweat: true, headTilt: 4, look: -0.25 }, -0.58, 0.06, 3.3, HERO);
       add('penyidik', { seed: 32, expr: 'nervous', L: handsAway ? 'up' : 'hold', R: handsAway ? 'up' : 'point', clipboard: !handsAway, headTilt: 3, look: -0.25 }, 0.58, 0.06, 3.3, HERO);
-      add('pembantu', { seed: 34, expr: 'nervous', L: 'hold', R: 'hold', broom: true, headTilt: 3, look: -0.2 }, -1.22, 0.06, 1.0, MID);
+      add('pembantu', { seed: 34, expr: 'nervous', L: 'belly', R: 'belly', headTilt: 3, look: 0.2 }, -1.08, 0.06, 0.9, MID);
       break;
     }
   }
