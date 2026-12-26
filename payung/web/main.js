@@ -114,7 +114,7 @@ const posRonda=new THREE.Group();posRonda.position.set(6.6,0,-2.6);OUT.add(posRo
  for(const px of[-1.6,1.6])for(const pz of[-1.05,1.05])cyl(0.07,0.08,2.5,M.trunk,px,1.7,pz,posRonda);
  const roof=new THREE.Mesh(new THREE.ConeGeometry(3.1,1.3,4),M.zinc);roof.position.y=3.55;roof.rotation.y=Math.PI/4;roof.scale.set(1.05,1,0.8);roof.castShadow=true;posRonda.add(roof);
  box(3.2,0.55,0.1,woodM('#6a4e30'),0,0.82,-1.18,posRonda);
- const s=signMesh(2.7,0.58,['POS RONDA'],'#14532d','#fff7e0','#fbbf24');s.position.set(0,2.98,1.42);posRonda.add(s);
+ const s=signMesh(2.7,0.58,['POS RONDA'],'#14532d','#fff7e0','#fbbf24');s.position.set(0,3.22,1.55);posRonda.add(s);
  for(const bx of[-1.05,1.05])box(0.08,0.08,0.8,M.trunk,bx,2.82,1.05,posRonda);
  const pl=sph(0.1,M.lampGlow,0,2.62,0.5,posRonda);pl.castShadow=false;
  
@@ -229,7 +229,7 @@ let doorPanel,clockHands,winStreaks;
  box(3.5,0.24,1.6,std(0xd8d2c2,0.9),0,0.68,0,bed);
  box(0.16,1.15,1.7,woodM('#4e3a26'),-1.85,0.85,0,bed);
  const pillow=box(0.85,0.2,1.05,std(0xf2eee2,0.9),-1.25,0.88,0,bed);pillow.rotation.z=0.06;
- const blanket=box(2.2,0.16,1.66,std(0x2e5a6b,0.9),0.55,0.84,0,bed);blanket.rotation.z=-0.02;
+ const blanket=box(2.2,0.14,1.66,std(0x2e5a6b,0.9),0.62,0.8,0,bed);blanket.rotation.z=-0.02;
  for(const px of[-1.65,1.65])for(const pz of[-0.72,0.72])box(0.13,0.42,0.13,M.trunk,px,0.21,pz,bed);
  // meja kecil + lampu redup + gelas
  box(1.0,0.08,0.8,woodM('#5a4632'),-0.55,0.78,0.9,IN);
@@ -514,22 +514,22 @@ const ease=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
 const lerp=(a,b,t)=>a+(b-a)*t;
 const lerpV=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
 const CAM=[
- [[-7.50,2.80,19.90],[-6.00,2.50,18.60],[-1.40,1.80,-1.20],[-1.20,1.70,-1.00]],
- [[-4.50,2.20,18.40],[-2.50,2.00,17.60],[-0.50,1.50,0.20],[0.80,1.50,0.20]],
- [[4.80,2.00,17.20],[4.10,1.80,16.30],[0.10,1.60,0.40],[0.10,1.55,0.40]],
- [[-6.20,2.10,17.20],[-5.40,1.90,16.30],[-1.70,1.80,-1.20],[-1.60,1.75,-1.10]],
- [[-0.50,2.30,18.90],[0.30,2.10,18.00],[0.00,1.70,-0.60],[0.00,1.65,-0.50]],
- [[-0.50,2.30,18.90],[0.30,2.10,18.00],[0.00,1.70,-0.60],[0.00,1.65,-0.50]],
- [[-3.50,2.20,18.20],[2.50,2.10,17.60],[0.00,1.70,0.40],[3.20,1.70,0.40]],
- [[-1.50,2.10,17.60],[1.50,2.00,17.00],[0.80,1.70,0.40],[2.40,1.70,0.40]],
- [[1.50,2.60,20.20],[2.30,2.40,19.20],[4.60,1.90,-1.20],[4.80,1.85,-1.10]],
- [[4.60,2.00,17.00],[3.90,1.80,16.20],[1.60,1.60,0.40],[1.60,1.55,0.40]],
- [[2.20,2.20,18.00],[2.90,2.00,17.20],[5.60,1.70,-1.00],[5.70,1.65,-0.90]],
- [[-1.50,2.40,16.90],[-1.00,2.20,16.00],[-2.20,1.50,-0.40],[-2.20,1.45,-0.40]],
- [[0.50,2.20,16.60],[0.20,2.00,15.80],[-1.20,1.90,-0.80],[-1.10,1.85,-0.80]],
- [[1.20,2.10,17.00],[1.50,1.90,16.20],[1.20,1.70,-1.40],[1.30,1.65,-1.40]],
- [[0.20,1.80,14.90],[0.50,1.70,14.20],[0.60,1.75,-0.20],[0.60,1.70,-0.20]],
- [[-7.00,2.70,19.60],[-5.60,2.40,18.40],[-1.20,1.80,-1.00],[-1.00,1.70,-0.90]]
+ [[-7.50,2.80,19.90],[-6.00,2.50,18.60],[-1.40,2.15,-1.20],[-1.20,2.05,-1.00]],
+ [[-4.50,2.20,18.40],[-2.50,2.00,17.60],[-0.50,1.85,0.20],[0.80,1.85,0.20]],
+ [[4.80,2.00,17.20],[4.10,1.80,16.30],[0.10,1.95,0.40],[0.10,1.90,0.40]],
+ [[-6.20,2.10,17.20],[-5.40,1.90,16.30],[-1.70,2.15,-1.20],[-1.60,2.10,-1.10]],
+ [[-0.50,2.30,18.90],[0.30,2.10,18.00],[0.00,2.05,-0.60],[0.00,2.00,-0.50]],
+ [[-0.50,2.30,18.90],[0.30,2.10,18.00],[0.00,2.05,-0.60],[0.00,2.00,-0.50]],
+ [[-3.50,2.20,20.40],[2.50,2.10,19.80],[0.00,2.05,0.40],[3.20,2.05,0.40]],
+ [[-1.50,2.10,19.80],[1.50,2.00,19.20],[0.80,2.05,0.40],[2.40,2.05,0.40]],
+ [[1.50,2.60,22.40],[2.30,2.40,21.40],[4.60,2.25,-1.20],[4.80,2.20,-1.10]],
+ [[4.60,2.00,19.20],[3.90,1.80,18.40],[1.60,1.95,0.40],[1.60,1.90,0.40]],
+ [[2.20,2.20,18.00],[2.90,2.00,17.20],[5.60,2.05,-1.00],[5.70,2.00,-0.90]],
+ [[-1.50,2.90,14.30],[-1.00,2.70,13.40],[-2.20,1.80,-0.40],[-2.20,1.75,-0.40]],
+ [[0.50,2.70,14.00],[0.20,2.50,13.20],[-1.20,2.20,-0.80],[-1.10,2.15,-0.80]],
+ [[1.20,2.60,14.40],[1.50,2.40,13.60],[1.20,2.00,-1.40],[1.30,1.95,-1.40]],
+ [[0.20,2.30,12.30],[0.50,2.20,11.60],[0.60,2.05,-0.20],[0.60,2.00,-0.20]],
+ [[-7.00,2.70,19.60],[-5.60,2.40,18.40],[-1.20,2.15,-1.00],[-1.00,2.05,-0.90]]
 ];
 // pose naik motor: dir=+1 hadap kanan, -1 hadap kiri. mx,mz posisi motor.
 function riderPose(mx,mz,dir,expr,headYaw=0,footDown=false){
@@ -585,10 +585,10 @@ window.renderFrame=f=>{
  if(flash>0.25&&!indoor)scene.background.setHex(0x3a4c63);
  const sway=Math.sin(t*2.1)*0.015;
  if(shot===0){ // halte kosong, sosok samar jauh di bawah lampu kanan
-  pose(wanita,{pos:[5.6,0,-1.35],rotY:-0.2,expr:'ghost',headTilt:0.1,
+  pose(wanita,{pos:[2.9,0,-1.45],rotY:-0.2,expr:'ghost',headTilt:0.1,
    armR:[[0.52,1.36,0.3],[0.44,1.12,0.42]]});
-  canopy=setUmbrella(standingGrip([5.6,0,-1.35],-0.2,[0.44,1.12,0.42]),0.1+sway);}
- if(shot===1){const mx=lerp(-6.5,0.6,ease(u));
+  canopy=setUmbrella(standingGrip([2.9,0,-1.45],-0.2,[0.44,1.12,0.42]),0.1+sway);}
+ if(shot===1){const mx=lerp(-4.6,0.6,ease(u));
   setMotor(mx,0.9,1,true,t);riderPose(mx,0.9,1,'tired');
   wheelSplash.pts.visible=true;wheelSplash.pts.position.set(mx-0.9,0,0.9);}
  if(shot===2){setMotor(0.2,0.9,1,false,t);riderPose(0.2,0.9,1,'tired',-0.15,true);
@@ -623,35 +623,35 @@ window.renderFrame=f=>{
   const grip=passengerPose(mx,0.9,1,'shoulder');
   canopy=setUmbrella(grip,0.12+sway);
   wheelSplash.pts.visible=true;wheelSplash.pts.position.set(mx-0.95,0,0.9);}
- if(shot===8){setMotor(2.6,0.9,1,false,t);riderPose(2.6,0.9,1,'think',0.5,true);
-  const grip=passengerPose(2.6,0.9,1,'point');
+ if(shot===8){setMotor(4.4,0.9,1,false,t);riderPose(4.4,0.9,1,'think',0.5,true);
+  const grip=passengerPose(4.4,0.9,1,'point');
   canopy=setUmbrella(grip,0.1+sway);}
- if(shot===9){setMotor(2.6,0.9,1,false,t);
+ if(shot===9){setMotor(3.4,0.9,1,false,t);
   const turn=ease((u-0.25)/0.4);
-  riderPose(2.6,0.9,1,turn>0.5?'shock':'flat',lerp(0.2,-2.5,turn),true);
+  riderPose(3.4,0.9,1,turn>0.5?'shock':'flat',lerp(0.2,-2.5,turn),true);
   raka.g.rotation.y=lerp(Math.PI/2,Math.PI/2-0.85,turn);raka.headG.rotation.y=lerp(0.2,-1.15,turn);}
- if(shot===10){setMotor(4.1,1.15,1,false,t,false);
-  pose(pakrt,{pos:[6.15,0.5,-1.55],rotY:-0.55,expr:'sad',headTilt:0.08+Math.sin(t*6)*0.03,
+ if(shot===10){setMotor(2.9,1.25,1,false,t,false);
+  pose(pakrt,{pos:[6.0,0,-0.55],rotY:-0.55,expr:'sad',headTilt:0.08+Math.sin(t*6)*0.03,
    armL:[[-0.52,1.42,0.42],[-0.66,1.2,0.8]],armR:[[0.52,1.5,0.42],[0.68,1.36+Math.sin(t*6)*0.05,0.82]]});
-  pose(raka,{pos:[4.55,0,-0.35],rotY:0.95,expr:'shock',headTilt:0.05,
+  pose(raka,{pos:[4.35,0,-0.1],rotY:0.95,expr:'shock',headTilt:0.05,
    armL:[[-0.5,1.3,0.4],[-0.55,1.02,0.72]],armR:[[0.5,1.32,0.4],[0.55,1.08,0.7]]});
-  helmetProp.visible=true;helmetProp.position.set(4.02,0.98,0.28);helmetProp.rotation.set(0.4,0.6,0.2);}
+  helmetProp.visible=true;helmetProp.position.set(3.82,0.98,0.5);helmetProp.rotation.set(0.4,0.6,0.2);}
  if(shot===11){ // berbaring mata terbuka
   doorPanel.rotation.y=0;
-  pose(raka,{pos:[-3.15,0.92,0.9],rotY:Math.PI/2,rotX:-Math.PI/2+0.06,expr:'flat',
+  pose(raka,{pos:[-3.15,1.06,0.9],rotY:Math.PI/2,rotX:-Math.PI/2+0.06,expr:'flat',
    armL:[[-0.46,1.3,0.18],[-0.5,0.95,0.3]],armR:[[0.46,1.3,0.18],[0.5,0.95,0.3]],
    legL:[[-0.16,0.55,0.05],[-0.17,0.08,0.08]],legR:[[0.16,0.55,0.05],[0.17,0.08,0.08]]});
   raka.headG.rotation.x=0.25;raka.eyeL.scale.y=1.25;raka.eyeR.scale.y=1.25;}
  if(shot===12){doorPanel.rotation.y=0;
-  pose(raka,{pos:[-2.15,0.55,1.55],rotY:0.35,expr:'think',headYaw:0.55,headTilt:0.12,
+  pose(raka,{pos:[-1.75,0.52,1.72],rotY:0.35,expr:'think',headYaw:0.55,headTilt:0.12,
    armL:[[-0.48,1.3,0.35],[-0.52,1.0,0.62]],armR:[[0.5,1.45,0.35],[0.42,1.78,0.5]],
    legL:[[-0.22,0.5,0.42],[-0.24,-0.48,0.5]],legR:[[0.22,0.5,0.42],[0.24,-0.48,0.5]]});}
- if(shot===13){const open=ease((u-0.3)/0.45);doorPanel.rotation.y=-open*1.85;
+ if(shot===13){const open=ease((u-0.12)/0.38);doorPanel.rotation.y=-open*1.95;
   pose(raka,{pos:[0.15,0,-0.55],rotY:0.5,expr:open>0.5?'shock':'think',headYaw:0.3,
    armL:[[-0.5,1.35,0.4],[-0.62,1.15,0.75]],armR:[[0.52,1.4,0.42],[0.66,1.28,0.8]]});
-  umbrella.visible=true;umbrella.position.set(1.62,2.42,-3.55);umbrella.rotation.set(0.04,0,0.05);
-  canopy={x:1.54,z:-3.55,y:2.47,r:1.14};
-  noteSmall.visible=open>0.4;noteSmall.position.set(1.78,0.92,-3.42);noteSmall.rotation.set(-0.1,0.25,0.12);}
+  umbrella.visible=true;umbrella.position.set(1.5,2.42,-3.15);umbrella.rotation.set(0.04,0,0.05);
+  canopy={x:1.42,z:-3.15,y:2.47,r:1.14};
+  noteSmall.visible=open>0.4;noteSmall.position.set(1.66,0.92,-3.02);noteSmall.rotation.set(-0.1,0.25,0.12);}
  if(shot===14){doorPanel.rotation.y=-1.85;
   pose(raka,{pos:[0.35,0,0.15],rotY:0.45,expr:'warm',headTilt:0.16,
    armL:[[-0.48,1.36,0.45],[-0.34,1.18,0.85]],armR:[[0.48,1.36,0.45],[0.34,1.18,0.85]]});
