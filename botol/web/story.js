@@ -1,7 +1,7 @@
 // "Uang di Botol Air Mineral" — satir fiktif, Pak Darma karangan, penyidik generik tanpa logo.
 // Voice 120,60 dtk, 3618 frame @30fps. Gerak HIDUP + zoom bermakna (bal), karakter full-body utuh termasuk saat zoom.
 import { M, camFromKeys, idle, blinkAt, q, clamp, lerp, ramp } from './motion.js';
-export const FPS = 30, TOTAL = 3618, DECK = 0;
+export const FPS = 30, TOTAL = 3888, DECK = 0; // +270 frame adegan ditangkap (bal)
 export const SHOTS = [
   { id: 'hook', a: 0, b: 185, light: 'interior' }, { id: 'sederhana', a: 186, b: 324, light: 'interior' },
   { id: 'kaya', a: 325, b: 444, light: 'day' }, { id: 'tetangga', a: 445, b: 619, light: 'day' },
@@ -15,7 +15,8 @@ export const SHOTS = [
   { id: 'titipan', a: 2512, b: 2671, light: 'warehouse' }, { id: 'lupa', a: 2672, b: 2781, light: 'warehouse' },
   { id: 'pembantu', a: 2782, b: 2896, light: 'warehouse' }, { id: 'hampirbuang', a: 2897, b: 3050, light: 'warehouse' },
   { id: 'getir', a: 3051, b: 3206, light: 'warehouse' }, { id: 'sapu', a: 3207, b: 3401, light: 'warehouse' },
-  { id: 'mejamakan', a: 3402, b: 3617, light: 'interior' },
+  { id: 'ditangkap', a: 3402, b: 3671, light: 'warehouse' },
+  { id: 'mejamakan', a: 3672, b: 3887, light: 'interior' },
 ];
 export const shotAt = (f) => SHOTS.find((s) => f >= s.a && f <= s.b) || SHOTS[SHOTS.length - 1];
 const ease = (f, a, b) => M.smooth(ramp(f, a, b));
@@ -51,7 +52,13 @@ const CAMS = {
   hampirbuang: [{ f: 2897, pos: [-0.3, 2.05, 9.6], look: [-0.15, 1.88, -4], fov: 42 }, { f: 2970, pos: [0.3, 1.95, 8.7], look: [0.15, 1.8, -4], fov: 42 }, { f: 3050, pos: [0, 2.1, 9.8], look: [0, 1.9, -4], fov: 43 }],
   getir: [{ f: 3051, pos: [0.25, 2.05, 9.8], look: [0.15, 1.88, -4], fov: 42 }, { f: 3206, pos: [0.3, 1.92, 8.8], look: [0.28, 1.78, -4], fov: 41 }],
   sapu: [{ f: 3207, pos: [-0.3, 2.0, 9.4], look: [-0.15, 1.85, -4], fov: 42 }, { f: 3401, pos: [0.2, 1.95, 8.8], look: [0.1, 1.8, -4], fov: 42 }],
-  mejamakan: [{ f: 3402, pos: [0, 2.2, 11.4], look: [0, 1.95, -4], fov: 43 }, { f: 3617, pos: [0, 1.92, 9.05], look: [0, 1.72, -3], fov: 40 }],
+  // v5: fase borgol close-up, lalu CUT ke wide tracking menyamping (kamera pan hanya sebagian,
+  // rombongan melintasi frame kiri->kanan, background kardus/pintu/gunungan parallax berlawanan)
+  ditangkap: [{ f: 3402, pos: [0, 2.05, 9.6], look: [0, 1.88, -4], fov: 42 }, { f: 3545, pos: [0.05, 1.95, 8.7], look: [0.08, 1.8, -4], fov: 41 },
+    { f: 3546, pos: [-0.42, 2.0, 11.7], look: [-0.38, 1.5, -4], fov: 45 }, { f: 3578, pos: [-0.21, 2.0, 11.7], look: [-0.19, 1.5, -4], fov: 45 },
+    { f: 3609, pos: [0, 2.0, 11.7], look: [0, 1.5, -4], fov: 45 }, { f: 3640, pos: [0.21, 2.0, 11.7], look: [0.19, 1.5, -4], fov: 45 },
+    { f: 3671, pos: [0.42, 2.0, 11.7], look: [0.38, 1.5, -4], fov: 45 }],
+  mejamakan: [{ f: 3672, pos: [0, 2.2, 11.4], look: [0, 1.95, -4], fov: 43 }, { f: 3887, pos: [0, 1.92, 9.05], look: [0, 1.72, -3], fov: 40 }],
 };
 const KICKS = [{ f: 1540, a: 0.035 }, { f: 1885, a: 0.03 }, { f: 2995, a: 0.025 }];
 export const camAt = (f) => {
@@ -70,7 +77,7 @@ const BANNERS = [
   [18, 178, ['BOTOLNYA', 'DIJAGA!']], [1248, 1340, ['STOK BUAT', 'TAMU!']],
   [1505, 1618, ['ISINYA', 'UANG!']], [2138, 2212, ['RATUSAN', 'MILIAR!']],
   [2390, 2505, ['SEJAK', 'KAPAN?']], [2595, 2665, ['ITU', 'TITIPAN']],
-  [3215, 3395, ['SAPUNYA', 'YANG BONGKAR!']], [3460, 3612, ['AIR', 'BENERAN']],
+  [3215, 3395, ['SAPUNYA', 'YANG BONGKAR!']], [3414, 3545, ['PAK DARMA', 'DITANGKAP!']], [3730, 3882, ['AIR', 'BENERAN']],
 ];
 const bannerAt = (f) => {
   for (const [a, b, t] of BANNERS) if (f >= a && f <= b)
@@ -79,7 +86,7 @@ const bannerAt = (f) => {
 };
 export const worldAt = (f) => {
   const S = shotAt(f);
-  const W = { set: 'warehouse', door: 1, doorShow: ['gudangbuka', 'kardus'].includes(S.id), flap: 0, pile: 0, flutter: 0, ...bannerAt(f) };
+  const W = { set: 'warehouse', door: 1, doorShow: true, flap: 0, pile: 0, flutter: 0, ...bannerAt(f) };
   switch (S.id) {
     case 'hook': case 'sambut': W.set = 'living'; break;
     case 'sederhana': case 'mejamakan': W.set = 'dining'; break;
@@ -93,6 +100,7 @@ export const worldAt = (f) => {
     default: W.pile = 1; W.flap = 1; W.flutter = ['getir', 'sapu'].includes(S.id) ? 1 : 0; break;
   }
   if (S.id === 'mejamakan') { W.pile = 0; W.flap = 0; W.flutter = 0; }
+  if (S.id === 'ditangkap') W.walkLane = f >= 3546 ? 1 : 0; // tumpukan lorong hanya di wide tracking v5
   return W;
 };
 const R = (T, who, o, pos, extra = {}) => ({ key: who + JSON.stringify(o), draw: (p) => T.romanFront(p, who, o), x: pos[0], y: pos[1], z: pos[2], ...extra });
@@ -258,8 +266,32 @@ export const actorsAt = (f, T) => {
       add('darma', { seed: 31, expr: 'laugh', L: 'belly', R: 'belly', bobAdd: laughBob(2) * 0.7 }, 0.02, 0.06, 1.1, MID);
       break;
     }
+    case 'ditangkap': {
+      // Fase 1 (3402-3545) borgol dipasang close-up frontal: borgol utuh terlihat (v4, tidak diubah).
+      // Fase 2 (3546-3671) v5: CUT ke wide tracking menyamping. Rombongan berjalan kiri->kanan
+      // melintasi frame (cx -1.02 -> +1.02) melewati tumpukan lorong/pintu/gunungan; kamera pan
+      // hanya sebagian (x -0.42 -> +0.42) sehingga perpindahan terbaca dan background parallax
+      // berlawanan arah jalan. Lorong z~3.0 bebas kardus (tumpukan lorong z=0.9 di belakang).
+      const walkRaw = ramp(f, 3546, 3671), walkP = 0.72 * walkRaw + 0.28 * M.smooth(walkRaw);
+      const walking = f >= 3546;
+      const g = gait(f, 1.5);
+      const blend = ease(f, 3545, 3546); // cut 1 frame ke komposisi wide
+      const cx = lerp(0.22, lerp(-1.02, 1.02, walkP), blend);
+      const cz = lerp(3.35, 3.0, blend);
+      const cs = lerp(HERO, 1.22, blend);
+      add('darma', { seed: 31, expr: 'nervous', L: 'belly', R: 'belly', cuffs: true, sweat: true, skin: '#f8e3c8', headTilt: 7, look: walking ? 0.35 : -0.3,
+        step: walking ? q(g.step, 3) : 0, gaitAmp: 24, gaitLift: 32, bobAdd: walking ? g.bob : 0 }, cx, 0.06, cz, cs);
+      add('penyidik', { seed: 32, expr: 'stern', L: 'hold', R: 'reach', lift: 0.12, clipboard: true, headTilt: -3, look: walking ? 0.35 : 0,
+        step: walking ? q((g.step + 0.5) % 1, 3) : 0, gaitAmp: 24, gaitLift: 32, bobAdd: walking ? g.bob : 0 },
+        lerp(-0.52, cx - 0.64, blend), 0.06, lerp(3.3, 2.95, blend), lerp(HERO, 1.22, blend));
+      add('penyidik2', { seed: 33, expr: 'stern', L: 'reach', R: 'hang', lift: 0.12, headTilt: -3, look: walking ? 0.35 : 0,
+        step: walking ? q(g.step, 3) : 0, gaitAmp: 24, gaitLift: 32, bobAdd: walking ? g.bob : 0 },
+        lerp(0.9, cx + 0.64, blend), 0.06, lerp(1.5, 2.95, blend), lerp(MID, 1.22, blend));
+      // pembantu tidak ikut shot ini (tertutup pengapit di spill pertama)
+      break;
+    }
     case 'mejamakan': {
-      const handsAway = f > 3500;
+      const handsAway = f > 3770;
       add('darma', { seed: 31, expr: 'nervous', L: handsAway ? 'up' : 'cheek', R: handsAway ? 'up' : 'cheek', sweat: true, headTilt: 4, look: -0.25 }, -0.58, 0.06, 3.3, HERO);
       add('penyidik', { seed: 32, expr: 'nervous', L: handsAway ? 'up' : 'hold', R: handsAway ? 'up' : 'point', clipboard: !handsAway, headTilt: 3, look: -0.25 }, 0.58, 0.06, 3.3, HERO);
       break;

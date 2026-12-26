@@ -2721,6 +2721,23 @@ export const romanFront = (p, key, opts = {}) => {
     p.rot = tilt ? [rad(tilt), cx, hipY] : null;
   }
   for (const a of arms) if (a.front) drawArm(a);
+  if (opts.cuffs) { // borgol: dua gelang logam di kedua pergelangan (tangan di depan badan) + rantai pendek utuh
+    const wrists = arms.map((a) => { const [hx, hy] = a.pts[2], [ex, ey] = a.pts[1];
+      const dx = hx - ex, dy = hy - ey, l = Math.hypot(dx, dy) || 1;
+      return [hx - dx / l * 7 * u, hy - dy / l * 7 * u]; });
+    const [w0, w1] = wrists;
+    for (let k = 1; k <= 5; k++) { const t = k / 6; // rantai melengkung turun di depan perut, mata rantai utuh
+      const lx = w0[0] + (w1[0] - w0[0]) * t, ly = w0[1] + (w1[1] - w0[1]) * t + Math.sin(t * Math.PI) * 17 * u;
+      p.ell(lx, ly, 6.5 * u, 4.6 * u, null, 5.5 * u); p.ell(lx, ly, 6.5 * u, 4.6 * u, null, 3 * u);
+      const gch = p.g; gch.save(); gch.strokeStyle = "#c7d2da"; gch.lineWidth = 3 * u;
+      gch.beginPath(); gch.ellipse(lx, ly, 6.5 * u, 4.6 * u, 0, 0, Math.PI * 2); gch.stroke(); gch.restore(); }
+    for (const [wx, wy] of wrists) { // gelang: lingkaran logam tebal beroutline tinta, kontras dari baju
+      p.arc(wx, wy, 14 * u, 12 * u, 0, 360, 10 * u, INK);
+      p.arc(wx, wy, 14 * u, 12 * u, 0, 360, 6 * u, "#c7d2da");
+      p.arc(wx, wy, 14 * u, 12 * u, 200, 320, 2.4 * u, "#ffffff");
+      p.dot(wx, wy - 12 * u, 3 * u, "#5d6b74"); }
+    for (const a of arms) { const [hx, hy] = a.pts[2]; p.ell(hx, hy, 9 * u, 8 * u, skin, 3 * u); } // tangan kulit terlihat di dalam gelang
+  }
   if (opts.doll) { // label/tag vendor menggantung di pinggang, berayun seperti label boneka toko
     const tx = tcx + 1.02 * T.a, ty = torsoBot - 0.18 * HH;
     p.stroke([[tx - 6 * u, ty - 14 * u], [tx + 8 * u, ty + 6 * u]], 2 * u, "#5a3b2a");

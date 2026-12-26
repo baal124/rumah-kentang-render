@@ -173,7 +173,7 @@ const interior = (g, wallCol, floorMat, fanX = 0, clockX = 2.35, showWindow = tr
     add(tbox(0.08, 2.15, 0.08, 1), M.woodD, -2.35, 3.3, -6.3, g, { cast: false });
     add(tbox(1.95, 0.08, 0.08, 1), M.woodD, -2.35, 3.3, -6.3, g, { cast: false });
     add(tbox(2.45, 0.1, 0.22, 1), M.woodD, -2.35, 2.06, -6.32, g, { cast: false }); // ambang jendela
-    const wc = makeCar(g, '#c0302c', -2.35, -6.42, 0.38); wc.position.y = 2.28; wc.scale.z = 0.18; anim.cars.push(wc); // mobil luar jendela: selalu di dalam bidang kaca, di belakang kusen tengah
+    // mobil merah di jendela DIHAPUS atas arahan bal: jendela bersih, tirai tetap terbaca
     const rod = add(new THREE.CylinderGeometry(0.035, 0.035, 3.5, 10), M.metalD, -2.35, 4.66, -6.18, g, { cast: false }); rod.rotation.z = Math.PI / 2; // rel tirai
     for (const sd of [-1, 1]) add(new THREE.SphereGeometry(0.075, 10, 8), M.yellow, -2.35 + sd * 1.78, 4.66, -6.18, g, { cast: false }); // ujung rel
     const foldL = toon({ color: '#c45a6a' }), foldD = toon({ color: '#7e2a38' });
@@ -337,12 +337,23 @@ const interior = (g, wallCol, floorMat, fanX = 0, clockX = 2.35, showWindow = tr
 // ----- gudang belakang -----
 {
   const g = interior(sets.warehouse, '#cfc4ae', texM(P.paving(47), 12, 9), 0, null, false);
-  // pintu gudang membuka (pivot engsel kiri)
-  anim.doorPivot = new THREE.Group(); anim.doorPivot.position.set(-1.15, 0, -3.4); g.add(anim.doorPivot);
-  add(tbox(2.3, 3.6, 0.14, 1), M.woodD, 1.15, 1.8, 0, anim.doorPivot);
-  add(tbox(1.9, 3.15, 0.06, 1), M.wood, 1.15, 1.8, 0.09, anim.doorPivot, { cast: false });
-  add(new THREE.SphereGeometry(0.09, 10, 8), M.yellow, 2.05, 1.7, 0.16, anim.doorPivot, { cast: false });
-  add(tbox(2.7, 3.95, 0.18, 1), M.dark, 0, 1.98, -6.48, g, { cast: false }); // lubang gelap di belakang pintu
+  // Pintu gudang DI DINDING BELAKANG (dinding interior z=-6.6, muka -6.45):
+  // lubang pintu gelap + kusen + ambang + engsel, daun berengsel di kusen kiri
+  // membuka keluar ke arah kamera dan beristirahat diagonal di sisi kiri.
+  // Tidak ada lagi daun pintu melayang di tengah tumpukan kardus.
+  add(tbox(2.4, 3.7, 0.1, 1), toon({ color: '#241c14' }), 0, 1.85, -6.44, g, { cast: false }); // lubang pintu (lorong gelap)
+  add(tbox(0.55, 3.7, 0.06, 1), toon({ color: '#4a3a26' }), 0.92, 1.85, -6.42, g, { cast: false }); // dinding lorong kena cahaya tipis
+  for (const sd of [-1, 1]) add(tbox(0.24, 3.92, 0.26, 1), M.wood, sd * 1.32, 1.96, -6.34, g, { cast: false }); // kusen tegak kayu terang, terbaca lawan daun gelap
+  add(tbox(2.88, 0.24, 0.26, 1), M.wood, 0, 3.84, -6.34, g, { cast: false }); // kusen atas
+  for (const sd of [-1, 1]) add(tbox(0.09, 3.7, 0.1, 1), M.wood, sd * 1.17, 1.85, -6.34, g, { cast: false }); // trim dalam kusen
+  add(tbox(2.8, 0.14, 0.55, 1), M.concrete, 0, 0.07, -6.18, g, { cast: false }); // ambang pintu
+  for (const hy of [0.65, 1.85, 3.05]) add(tbox(0.16, 0.3, 0.08, 1), M.metalD, -1.24, hy, -6.3, g, { cast: false }); // plat engsel di kusen
+  anim.doorPivot = new THREE.Group(); anim.doorPivot.position.set(-1.2, 0, -6.36); g.add(anim.doorPivot);
+  add(tbox(2.4, 3.7, 0.13, 1), M.woodD, 1.2, 1.85, 0, anim.doorPivot);
+  add(tbox(1.95, 1.45, 0.06, 1), M.wood, 1.2, 2.72, 0.09, anim.doorPivot, { cast: false }); // panel atas daun
+  add(tbox(1.95, 1.25, 0.06, 1), M.wood, 1.2, 0.92, 0.09, anim.doorPivot, { cast: false }); // panel bawah daun
+  add(new THREE.SphereGeometry(0.09, 10, 8), M.yellow, 2.16, 1.72, 0.16, anim.doorPivot, { cast: false }); // gagang
+  add(tbox(0.2, 0.34, 0.05, 1), M.metalD, 2.16, 1.72, 0.1, anim.doorPivot, { cast: false }); // plat gagang
   // rak besi + tumpukan kardus sampai langit-langit
   for (const sd of [-1, 1]) {
     for (const dx of [0, 1.05, 2.1]) add(tbox(0.1, 5.4, 0.1, 1), M.metalD, sd * (1.55 + dx), 2.7, -5.55, g, { cast: false });
@@ -350,8 +361,8 @@ const interior = (g, wallCol, floorMat, fanX = 0, clockX = 2.35, showWindow = tr
     for (let r = 0; r < 5; r++) for (let c = 0; c < 3; c++)
       cardboard(g, sd * (1.62 + c * 1.02), 0.6 + r * 1.12, -5.55, 0.94, 0.98, 0.88, false);
   }
-  // tumpukan tengah belakang + kardus terbuka depan
-  for (let r = 0; r < 4; r++) for (let c = -1; c <= 1; c++) cardboard(g, c * 1.02, r * 0.98, -4.35, 0.94, 0.92, 0.85, false);
+  // tumpukan pengapit pintu (tengah dibiarkan terbuka agar lubang pintu terbaca, kardus tidak tertembus daun)
+  for (const sd of [-1, 1]) for (let r = 0; r < 2; r++) cardboard(g, sd * 2.32, r * 0.94, -4.5, 0.94, 0.9, 0.85, false); // digeser keluar + diturunkan agar kusen pintu tidak tertutup
   anim.openBoxes = [];
   for (const [bx, bz] of [[-1.55, -1.9], [1.55, -1.9], [-0.55, -2.75], [0.75, -2.85]]) {
     const ob = cardboard(g, bx, 0, bz, 1.05, 0.72, 0.85, true); anim.openBoxes.push(ob);
@@ -360,6 +371,15 @@ const interior = (g, wallCol, floorMat, fanX = 0, clockX = 2.35, showWindow = tr
   cardboard(g, -2.35, 0, -0.7, 1.0, 0.8, 0.85, false); cardboard(g, -2.3, 0.8, -0.75, 0.92, 0.72, 0.8, false);
   cardboard(g, 2.4, 0, -0.65, 1.0, 0.8, 0.85, false);
   bottle3d(g, 2.4, 0.8, -0.65, 1.0, true); bottle3d(g, -2.3, 1.52, -0.75, 1.0, true);
+  // v5: tumpukan lorong di belakang jalur digiring (z=0.9, rombongan z~3.0) untuk parallax
+  // tracking menyamping; hanya tampil di wide shot ditangkap (worldState walkLane), tengah
+  // dibiarkan terbuka agar pintu + gunungan terbaca saat rombongan melintas di depannya.
+  anim.walkLane = new THREE.Group(); anim.walkLane.visible = false; g.add(anim.walkLane);
+  for (const [lx, rows] of [[-2.45, 2], [-1.25, 1], [1.25, 2], [2.45, 1]]) {
+    for (let r = 0; r < rows; r++) cardboard(anim.walkLane, lx, r * 0.9, 0.9, 0.98, 0.88, 0.85, false);
+    bottle3d(anim.walkLane, lx - 0.22, rows * 0.9, 0.9, 0.95, true);
+    bottle3d(anim.walkLane, lx + 0.2, rows * 0.9, 0.98, 0.95, true);
+  }
   // lampu gudang menyatu di hub kipas plafon (tidak ada bohlam gantung terpisah)
   // gunungan gulungan uang (tumbuh saat twist)
   anim.pile = new THREE.Group(); anim.pile.position.set(0, 0, -0.9); g.add(anim.pile);
@@ -513,9 +533,10 @@ function worldState(S, f) {
   anim.fans.forEach((r, i) => { r.rotation.y = f * 0.17 + Math.sin(f * 0.011 + i * 1.7) * 0.35 + i * 1.3; });
   anim.clocks.forEach(([h, m]) => { m.rotation.z = -f * 0.021; h.rotation.z = -2.1 - f * 0.0018; });
   anim.cars.forEach((c, i) => { c.position.x = -2.82 + ((f * 0.03 + i * 0.37) % 0.94); }); // rentang gerak terkunci di dalam kaca jendela (x -3.33..-1.37)
-  if (anim.doorPivot) { anim.doorPivot.rotation.y = -(S.door || 0) * 1.85; anim.doorPivot.visible = S.doorShow !== false; }
+  if (anim.doorPivot) { anim.doorPivot.rotation.y = -(S.door || 0) * 1.92; anim.doorPivot.visible = true; } // pintu bagian tetap dinding belakang, konsisten semua shot gudang
   anim.flaps.forEach((p, i) => { const t = Math.max(0, Math.min(1, (S.flap || 0) * 1.6 - i * 0.12)); p.rotation.z = p.userData.sd * t * 2.25; });
   if (anim.pile) { const s = Math.max(0.001, (S.pile || 0) * 1.3); anim.pile.scale.set(s, s, s); anim.pile.visible = (S.pile || 0) > 0.02; }
+  if (anim.walkLane) anim.walkLane.visible = (S.walkLane || 0) > 0;
   anim.bills.forEach((b) => { const k = b.userData.k, on = (S.flutter || 0) > 0;
     b.visible = on; if (!on) return;
     const ph = f * 0.045 + k * 1.37;
