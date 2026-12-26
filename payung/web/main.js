@@ -262,7 +262,7 @@ const mists=[];
 
 // ===== set indoor: kamar Raka + teras di balik pintu =====
 const IN=new THREE.Group();scene.add(IN);IN.visible=false;
-let doorPanel,clockHands,winStreaks;
+let doorPanel,clockHands,winStreaks,sleepBlanket;
 {const floor=box(13,0.15,9,woodM('#5a4632'),0,-0.07,1.2,IN);
  const wallM=woodM('#6b5a48');
  // dinding belakang z=-2.2 dengan lubang jendela kiri (x -3.6..-1.9,y1.5..3.1) dan pintu (x0.9..2.1,y0..2.6)
@@ -308,6 +308,12 @@ let doorPanel,clockHands,winStreaks;
  box(0.16,1.15,1.7,woodM('#4e3a26'),-1.85,0.85,0,bed);
  const pillow=box(0.85,0.2,1.05,std(0xf2eee2,0.9),-1.25,0.88,0,bed);pillow.rotation.z=0.06;
  const blanket=box(2.2,0.14,1.66,std(0x2e5a6b,0.9),0.62,0.8,0,bed);blanket.rotation.z=-0.02;
+ // gundukan selimut memanjang di atas badan tidur (shot12 saja): pinggang-kaki tertutup, bahu keluar
+ sleepBlanket=new THREE.Group();sleepBlanket.position.set(-2.72,0,0.9);IN.add(sleepBlanket);
+ const mound=sph(1,std(0x2e5a6b,0.92),0,0.92,0.05,sleepBlanket);mound.scale.set(1.08,0.38,0.85);
+ const fold=sph(1,std(0x3a6d80,0.92),-0.82,1.02,0.05,sleepBlanket);fold.scale.set(0.3,0.26,0.82);
+ const drape=box(2.05,0.5,0.1,std(0x2a5263,0.92),0,0.62,0.8,sleepBlanket);drape.rotation.x=0.08;
+ sleepBlanket.visible=false;
  for(const px of[-1.65,1.65])for(const pz of[-0.72,0.72])box(0.13,0.42,0.13,M.trunk,px,0.21,pz,bed);
  // meja kecil + lampu redup + gelas
  box(1.0,0.08,0.8,woodM('#5a4632'),-0.55,0.78,0.9,IN);
@@ -328,7 +334,7 @@ let doorPanel,clockHands,winStreaks;
  clockHands={hourH,minH};
  // poster kecil + lemari kanan
  const poster=signMesh(1.15,1.45,['KAMPUNG','RUKUN'],'#1d3a4a','#ffe9b8','#fbbf24');
- poster.position.set(3.85,2.7,-2.05);IN.add(poster);
+ poster.position.set(2.9,2.7,-2.05);IN.add(poster);
  box(1.5,2.9,0.75,woodM('#4e3a26'),5.45,1.45,-1.55,IN);
  box(0.05,2.5,0.06,M.black,5.45,1.45,-1.15,IN);
  sph(0.05,M.chrome,5.32,1.45,-1.12,IN);sph(0.05,M.chrome,5.58,1.45,-1.12,IN);
@@ -341,11 +347,12 @@ const eyeM=new THREE.MeshBasicMaterial({color:0x0c0e12});
 function makePerson(o){const g=new THREE.Group();scene.add(g);if(o.scale)g.scale.setScalar(o.scale);
  const skin=o.pale?M.pale:M.white,cloth=o.cloth,limbM=std(0x14161a,0.6);
  const torso=sph(0.30,cloth,0,1.38,0,g);torso.scale.set(o.wide||0.95,1.3,0.8);
- limb(V(0,1.08,0),V(0,1.72,0),0.13,cloth,g);
+ const core=limb(V(0,1.08,0),V(0,1.72,0),0.13,cloth,g);
  if(o.dress){const dr=cyl(0.29,0.54,1.36,cloth,0,0.66,0,g,26);dr.scale.z=0.84;
   cyl(0.31,0.33,0.1,std(0xd8dce2,0.8),0,1.28,0,g,24);}
  if(o.skirt)cyl(0.30,0.47,0.95,o.skirt,0,0.72,0,g,24);
- if(!o.skirt&&!o.dress){const tr=cyl(0.235,0.265,0.52,std(o.pants||0x2c3138,0.95),0,0.87,0,g,20);tr.scale.z=0.82;}
+ let pantsMesh=null;
+ if(!o.skirt&&!o.dress){pantsMesh=cyl(0.235,0.265,0.52,std(o.pants||0x2c3138,0.95),0,0.87,0,g,20);pantsMesh.scale.z=0.82;}
  const headG=new THREE.Group();headG.position.set(0,2.08,0);g.add(headG);
  // gaya wajah chibi: kepala bulat besar dagu pendek, outline hitam tebal, telinga kecil
  const outline=new THREE.Mesh(new THREE.SphereGeometry(0.445,28,20),
@@ -390,7 +397,26 @@ function makePerson(o){const g=new THREE.Group();scene.add(g);if(o.scale)g.scale
   hands[s]=sph(0.085,skin,0,0,0,g);
   legs[s+'t']=limbMesh(0.06,limbM,g);legs[s+'s']=limbMesh(0.05,limbM,g);
   legs[s+'shoe']=box(0.15,0.09,0.32,std(o.shoe||0x241a12,0.7),0,0,0,g);}
+ // jas hujan (bal): hood membingkai wajah + resleting + strip reflektif, material glossy basah
+ const rainParts=new THREE.Group();g.add(rainParts);rainParts.visible=false;
+ let rainMat=null,rainPantsMat=null;
+ if(o.raincoat){
+  rainMat=new THREE.MeshPhysicalMaterial({color:0xf5b301,roughness:0.22,clearcoat:0.9,clearcoatRoughness:0.25,envMapIntensity:0.9});
+  rainPantsMat=new THREE.MeshPhysicalMaterial({color:0xe8a400,roughness:0.28,clearcoat:0.8,clearcoatRoughness:0.3,envMapIntensity:0.8});
+  const hood=sph(0.53,rainMat,0,2.12,-0.17,rainParts);hood.scale.set(1.04,1.06,0.95);
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(0.47,0.055,12,36),rainMat);
+  rim.position.set(0,2.1,0.16);rim.scale.set(1.02,1.08,1);rim.castShadow=true;rainParts.add(rim);
+  box(0.055,0.72,0.03,std(0x8a5a00,0.4),0,1.4,0.255,rainParts); // resleting depan
+  const stripe=box(0.52,0.075,0.03,new THREE.MeshStandardMaterial({color:0xe8f2f8,emissive:0x9fb6c4,emissiveIntensity:0.55,roughness:0.35}),0,1.18,0.24,rainParts);
+  stripe.rotation.x=0.12;
+  const collar=cyl(0.24,0.3,0.18,rainMat,0,1.78,-0.02,rainParts,22);collar.scale.z=0.85;}
  const p={g,headG,eyeL,eyeR,browL,browR,setMouth,arms,legs,hands,opts:o,
+  setOutfit(rain){if(!o.raincoat)return;rainParts.visible=rain;
+   torso.material=rain?rainMat:cloth;core.material=rain?rainMat:cloth;
+   for(const s of['L','R']){arms[s+'u'].material=rain?rainMat:(o.sleeve||limbM);
+    arms[s+'f'].material=rain?rainMat:(o.sleeve||limbM);
+    legs[s+'t'].material=rain?rainPantsMat:limbM;legs[s+'s'].material=rain?rainPantsMat:limbM;}
+   if(pantsMesh)pantsMesh.material=rain?rainPantsMat:std(o.pants||0x2c3138,0.95);},
   expr(kind){const E={smile:[1,0.55,0],laugh:[1,0.32,0.03],flat:[1,1,0],o:[1.6,1.6,0.14],shock:[1.5,1.5,0.15],
    sad:[1.1,1.1,0.05],think:[1.15,0.8,0.08],warm:[1,0.5,0.02],tired:[1,0.45,-0.02],ghost:[1.15,1.25,0.02]}[kind]||[1,1,0];
    eyeL.scale.set(E[0]*0.74,E[1]*1.38,0.5);eyeR.scale.set(E[0]*0.74,E[1]*1.38,0.5);
@@ -398,15 +424,15 @@ function makePerson(o){const g=new THREE.Group();scene.add(g);if(o.scale)g.scale
    setMouth(kind==='o'||kind==='shock'?'o':kind==='sad'?'frown':
     kind==='smile'||kind==='laugh'||kind==='warm'?'smile':'flat');}};
  p.expr('flat');return p;}
-const raka=makePerson({cloth:std(0x2563a8,0.75),sleeve:std(0x2563a8,0.75),hair:true,pants:0x2c3138,shoe:0x111318});
+const raka=makePerson({cloth:std(0x2563a8,0.75),sleeve:std(0x2563a8,0.75),hair:true,pants:0x2c3138,shoe:0x111318,raincoat:true});
 const wanita=makePerson({cloth:new THREE.MeshPhysicalMaterial({color:0xf4f6f8,emissive:0x39434e,emissiveIntensity:0.35,roughness:0.55,clearcoat:0.3}),
  sleeve:new THREE.MeshPhysicalMaterial({color:0xf4f6f8,emissive:0x39434e,emissiveIntensity:0.35,roughness:0.55}),
  dress:true,longHair:true,pale:true,shoe:0xd8dce2});
 const pakrt=makePerson({cloth:std(0x2e6b8a,0.8),sleeve:std(0x2e6b8a,0.8),peci:true,pants:0x334155,shoe:0x111318});
-function pose(p,cfg){const{pos=[0,0,0],rotY=0,rotX=0,lean=0,headYaw=0,headTilt=0,expr=null,
+function pose(p,cfg){const{pos=[0,0,0],rotY=0,rotX=0,rotZ=0,lean=0,headYaw=0,headTilt=0,expr=null,
  armL=[[-0.48,1.25,0.05],[-0.5,0.85,0.12]],armR=[[0.48,1.25,0.05],[0.5,0.85,0.12]],
  legL=[[-0.16,0.55,0.02],[-0.17,0.06,0.05]],legR=[[0.16,0.55,0.02],[0.17,0.06,0.05]],bob=0,visible=true}=cfg;
- p.g.visible=visible;p.g.position.set(pos[0],pos[1]+bob,pos[2]);p.g.rotation.set(rotX+lean,rotY,0);
+ p.g.visible=visible;p.g.position.set(pos[0],pos[1]+bob,pos[2]);p.g.rotation.set(rotX+lean,rotY,rotZ);
  p.headG.rotation.set(headTilt,headYaw,0);if(expr)p.expr(expr);
  setLimb(p.arms.Lu,V(-0.30,1.62,0),V(...armL[0]));setLimb(p.arms.Lf,V(...armL[0]),V(...armL[1]));p.hands.L.position.set(...armL[1]);
  setLimb(p.arms.Ru,V(0.30,1.62,0),V(...armR[0]));setLimb(p.arms.Rf,V(...armR[0]),V(...armR[1]));p.hands.R.position.set(...armR[1]);
@@ -608,11 +634,11 @@ const CAM=[
  [[-1.50,2.10,21.10],[1.50,2.00,20.50],[0.80,2.05,0.40],[2.40,2.05,0.40]],
  [[2.70,2.60,22.40],[3.50,2.40,21.40],[6.10,2.25,-1.20],[6.30,2.20,-1.10]],
  [[4.60,2.00,19.20],[3.90,1.80,18.40],[1.60,1.95,0.40],[1.60,1.90,0.40]],
- [[2.20,2.20,19.70],[2.90,2.00,18.90],[5.60,2.05,-1.00],[5.70,2.00,-0.90]],
- [[-1.50,2.90,13.40],[-1.00,2.70,12.50],[-2.20,2.05,-0.40],[-2.20,2.00,-0.40]],
+ [[4.40,2.45,17.80],[5.00,2.30,17.00],[6.35,2.05,-2.20],[6.45,2.00,-2.10]],
+ [[-1.75,2.80,13.70],[-1.35,2.65,13.00],[-2.45,1.60,-0.20],[-2.45,1.55,-0.20]],
  [[0.50,2.70,13.10],[0.20,2.50,12.30],[-1.20,2.45,-0.80],[-1.10,2.40,-0.80]],
  [[1.20,2.60,13.50],[1.50,2.40,12.70],[1.20,2.25,-1.40],[1.30,2.20,-1.40]],
- [[0.20,2.30,11.40],[0.50,2.20,10.70],[0.60,2.30,-0.20],[0.60,2.25,-0.20]],
+ [[-0.35,2.30,11.90],[-0.05,2.20,11.20],[0.35,2.30,-0.20],[0.35,2.25,-0.20]],
  [[-7.00,2.70,19.60],[-5.60,2.40,18.40],[-1.20,2.15,-1.00],[-1.00,2.05,-0.90]]
 ];
 // pose naik motor: dir=+1 hadap kanan, -1 hadap kiri. mx,mz posisi motor.
@@ -655,6 +681,9 @@ window.renderFrame=f=>{
  roofDrips.lines.visible=!indoor;splashPts.pts.visible=!indoor;
  mists.forEach(m=>m.sp.visible=!indoor);
  pose(raka,{visible:false});pose(wanita,{visible:false});pose(pakrt,{visible:false});
+ raka.setOutfit(!indoor); // jas hujan + celana jas hujan di semua shot luar, lepas di dalam rumah
+ sleepBlanket.visible=false;raka.legs.Lshoe.visible=true;raka.legs.Rshoe.visible=true;
+ for(const s of['L','R']){raka.legs[s+'t'].visible=true;raka.legs[s+'s'].visible=true;}
  motor.visible=false;umbrella.visible=false;noteSmall.visible=false;noteBig.visible=false;helmetProp.visible=false;
  wheelSplash.pts.visible=false;
  let canopy={x:0,z:0,y:-10,r:0.01};
@@ -714,18 +743,27 @@ window.renderFrame=f=>{
   const turn=ease((u-0.25)/0.4);
   riderPose(3.4,0.9,1,turn>0.5?'shock':'flat',lerp(0.2,-2.5,turn),true);
   raka.g.rotation.y=lerp(Math.PI/2,Math.PI/2-0.85,turn);raka.headG.rotation.y=lerp(0.2,-1.15,turn);}
- if(shot===10){setMotor(2.9,1.25,1,false,t,false);
-  pose(pakrt,{pos:[6.0,0,-0.55],rotY:-0.55,expr:'sad',headTilt:0.08+Math.sin(t*6)*0.03,
+ if(shot===10){ // berteduh di bawah atap pos ronda, motor parkir tepi jalan kena hujan
+  setMotor(4.45,1.3,1,false,t,false);
+  pose(pakrt,{pos:[7.2,0,-1.12],rotY:-0.6,expr:'sad',headTilt:0.08+Math.sin(t*6)*0.03,
    armL:[[-0.52,1.42,0.42],[-0.66,1.2,0.8]],armR:[[0.52,1.5,0.42],[0.68,1.36+Math.sin(t*6)*0.05,0.82]]});
-  pose(raka,{pos:[4.35,0,-0.1],rotY:0.95,expr:'shock',headTilt:0.05,
+  pose(raka,{pos:[5.95,0,-1.1],rotY:0.85,expr:'shock',headTilt:0.05,
    armL:[[-0.5,1.3,0.4],[-0.55,1.02,0.72]],armR:[[0.5,1.32,0.4],[0.55,1.08,0.7]]});
-  helmetProp.visible=true;helmetProp.position.set(3.82,0.98,0.5);helmetProp.rotation.set(0.4,0.6,0.2);}
- if(shot===11){ // berbaring mata terbuka
-  doorPanel.rotation.y=0;
-  pose(raka,{pos:[-3.15,1.06,0.9],rotY:Math.PI/2,rotX:-Math.PI/2+0.06,expr:'flat',
-   armL:[[-0.46,1.3,0.18],[-0.5,0.95,0.3]],armR:[[0.46,1.3,0.18],[0.5,0.95,0.3]],
-   legL:[[-0.16,0.55,0.05],[-0.17,0.08,0.08]],legR:[[0.16,0.55,0.05],[0.17,0.08,0.08]]});
-  raka.headG.rotation.x=0.25;raka.eyeL.scale.y=1.25;raka.eyeR.scale.y=1.25;}
+  helmetProp.visible=true;helmetProp.position.set(4.2,1.02,1.3);helmetProp.rotation.set(0.4,0.6,0.2);}
+ if(shot===11){ // tidur miring natural: kepala profil samping di bantal, leher-bahu nyambung,
+  // badan memanjang di bawah selimut, mata terbuka gelisah, sesekali gelisah bergeser
+  doorPanel.rotation.y=0;sleepBlanket.visible=true;
+  raka.legs.Lshoe.visible=false;raka.legs.Rshoe.visible=false;
+  for(const s of['L','R']){raka.legs[s+'t'].visible=false;raka.legs[s+'s'].visible=false;} // kaki di bawah selimut
+  const toss=Math.sin(t*0.9)*0.02;
+  pose(raka,{pos:[-2.05,1.14,0.9],rotZ:Math.PI/2+toss,expr:'sad',
+   armL:[[-0.42,1.78,0.12],[-0.4,2.02,0.28]], // lengan bawah di bawah kepala/bantal
+   armR:[[0.34,1.4,0.34],[0.14,1.06,0.5]],   // lengan atas istirahat di atas selimut depan
+   legL:[[-0.14,0.55,0.04],[-0.15,0.1,0.06]],
+   legR:[[0.16,0.58,0.14],[0.18,0.16,0.2]]});
+  raka.headG.rotation.set(0.06,0.12,0.05+Math.sin(t*1.3)*0.03);
+  raka.eyeL.scale.y=1.3;raka.eyeR.scale.y=1.3; // mata terbuka lebar gelisah
+  raka.browL.position.y=0.1;raka.browR.position.y=0.1;}
  if(shot===12){doorPanel.rotation.y=0;
   pose(raka,{pos:[-1.75,0.52,1.72],rotY:0.35,expr:'think',headYaw:0.55,headTilt:0.12,
    armL:[[-0.48,1.3,0.35],[-0.52,1.0,0.62]],armR:[[0.5,1.45,0.35],[0.42,1.78,0.5]],
@@ -737,11 +775,13 @@ window.renderFrame=f=>{
   canopy={x:1.42,z:-3.05,y:2.07,r:1.14};
   noteSmall.visible=open>0.4;noteSmall.position.set(1.66,0.92,-3.02);noteSmall.rotation.set(-0.1,0.25,0.12);}
  if(shot===14){doorPanel.rotation.y=-1.85;
+  // tangan pegang tepi bawah kertas, tidak nutup tulisan; kertas sejajar badan
   pose(raka,{pos:[0.35,0,0.15],rotY:0.45,expr:'warm',headTilt:0.16,
-   armL:[[-0.48,1.36,0.45],[-0.34,1.18,0.85]],armR:[[0.48,1.36,0.45],[0.34,1.18,0.85]]});
-  noteBig.visible=true;noteBig.position.set(0.72,1.22,0.95);noteBig.rotation.set(-0.06,0.18,0);
-  umbrella.visible=true;umbrella.position.set(1.95,2.42,-1.15);umbrella.rotation.set(0.04,0,0.05);
-  canopy={x:1.87,z:-1.15,y:2.47,r:1.14};}
+   armL:[[-0.56,1.32,0.42],[-0.62,1.04,0.84]],armR:[[0.56,1.32,0.42],[0.62,1.04,0.84]]});
+  noteBig.visible=true;noteBig.position.set(0.73,1.24,0.94);noteBig.rotation.set(-0.06,0.45,0);
+  // payung tetap di teras di balik pintu terbuka, tidak masuk/nembus dinding
+  umbrella.visible=true;umbrella.position.set(1.5,2.02,-3.05);umbrella.rotation.set(0.04,0,0.05);
+  canopy={x:1.42,z:-3.05,y:2.07,r:1.14};}
  if(shot===15){setMotor(-0.4,1.0,1,false,t);
   const rp=[-2.05,0,-0.85];
   pose(raka,{pos:rp,rotY:0.25,expr:'warm',headTilt:0.06,
@@ -755,7 +795,7 @@ window.renderFrame=f=>{
     let x=sd[0]+(13-y)*WIND;let z=sd[2];
     // hujan tidak nembus atap halte / pos ronda: geser ke tepi depan atap
     if(y<3.15&&x>-4.55&&x<0.15&&z>-2.95&&z<-0.95)z=-0.88;
-    else if(y<3.3&&x>4.7&&x<8.5&&z>-4.15&&z<-1.05)z=-0.98;
+    else if(y<3.3&&x>4.7&&x<8.5&&z>-4.15&&z<-1.05)z=-0.68; // di luar tepi atap pos ronda
     const dx=x-canopy.x,dz=z-canopy.z,d2=dx*dx+dz*dz;
     if(d2<canopy.r*canopy.r&&y<canopy.y+0.12){
      const d=Math.sqrt(d2)||0.001,push=(canopy.r+0.03)/d;
@@ -789,6 +829,7 @@ window.renderFrame=f=>{
   if(umbrella.visible)for(let i=0;i<rimDrips.seed.length;i++){const[a,ph,sp]=rimDrips.seed[i];
    const fall=((ph+t*sp)%1),y=canopy.y-0.08-fall*1.9;
    const x=canopy.x+Math.cos(a)*(canopy.r+0.02),z=canopy.z+Math.sin(a)*(canopy.r+0.02);
+   if(z>-2.38){rimDrips.pos.set([x,-1,-3.2,x,-1,-3.2],i*6);continue;} // tetes hanya di teras luar, tidak masuk rumah
    rimDrips.pos.set([x,y,z,x,y+0.16,z],i*6);}
   rimDrips.g.attributes.position.needsUpdate=true;
   for(let i=0;i<winStreaks.seed.length;i++){const[wx,ph,sp]=winStreaks.seed[i];
