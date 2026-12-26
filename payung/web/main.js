@@ -87,7 +87,7 @@ function house(x,z,wall,opts={}){const g=new THREE.Group();g.position.set(x,0,z)
 house(-9.5,-5.6,'#5f4c38',{scale:1.0});
 house(0.5,-6.4,'#4c5a68',{scale:1.05});
 house(-18,-6.2,'#554636',{scale:0.95});
-house(11.5,-5.8,'#4a3a2c',{scale:1.08,old:true}); // rumah tua ujung gang
+house(10.2,-5.8,'#4a3a2c',{scale:1.08,old:true}); // rumah tua ujung gang
 house(19,-6.4,'#46545e',{scale:0.95});
 // pagar miring rumah tua
 {for(let i=0;i<11;i++){const x=8.2+i*0.62;if(i===5)continue;
@@ -114,8 +114,8 @@ const posRonda=new THREE.Group();posRonda.position.set(6.6,0,-2.6);OUT.add(posRo
  for(const px of[-1.6,1.6])for(const pz of[-1.05,1.05])cyl(0.07,0.08,2.5,M.trunk,px,1.7,pz,posRonda);
  const roof=new THREE.Mesh(new THREE.ConeGeometry(3.1,1.3,4),M.zinc);roof.position.y=3.55;roof.rotation.y=Math.PI/4;roof.scale.set(1.05,1,0.8);roof.castShadow=true;posRonda.add(roof);
  box(3.2,0.55,0.1,woodM('#6a4e30'),0,0.82,-1.18,posRonda);
- const s=signMesh(2.7,0.58,['POS RONDA'],'#14532d','#fff7e0','#fbbf24');s.position.set(0,3.22,1.55);posRonda.add(s);
- for(const bx of[-1.05,1.05])box(0.08,0.08,0.8,M.trunk,bx,2.82,1.05,posRonda);
+ const s=signMesh(2.7,0.58,['POS RONDA'],'#14532d','#fff7e0','#fbbf24');s.position.set(0,3.38,1.9);posRonda.add(s);
+ for(const bx of[-1.05,1.05])box(0.08,0.08,1.1,M.trunk,bx,3.05,1.35,posRonda);
  const pl=sph(0.1,M.lampGlow,0,2.62,0.5,posRonda);pl.castShadow=false;
  
  // kentongan gantung
@@ -217,7 +217,7 @@ let doorPanel,clockHands,winStreaks;
  // teras di balik pintu + latar hujan gelap + tiang + atap seng
  box(4.6,0.16,3.0,woodM('#4e3c2a'),1.5,-0.02,-3.9,IN);
  const wetT=box(4.4,0.03,2.8,M.puddle,1.5,0.07,-3.9,IN);wetT.castShadow=false;
- const backdrop=new THREE.Mesh(new THREE.PlaneGeometry(9,6),new THREE.MeshBasicMaterial({color:0x16222f}));
+ const backdrop=new THREE.Mesh(new THREE.PlaneGeometry(9,6),new THREE.MeshBasicMaterial({color:0x2a3c50}));
  backdrop.position.set(1.5,2.4,-6.2);IN.add(backdrop);
  for(const px of[-0.5,3.5])cyl(0.06,0.07,2.9,M.trunk,px,1.45,-5.2,IN);
  const troof=box(4.8,0.08,3.2,M.zinc,1.5,3.05,-4.0,IN);troof.rotation.x=-0.16;
@@ -250,7 +250,7 @@ let doorPanel,clockHands,winStreaks;
  clockHands={hourH,minH};
  // poster kecil + lemari kanan
  const poster=signMesh(1.15,1.45,['KAMPUNG','RUKUN'],'#1d3a4a','#ffe9b8','#fbbf24');
- poster.position.set(4.3,2.7,-2.05);IN.add(poster);
+ poster.position.set(3.85,2.7,-2.05);IN.add(poster);
  box(1.5,2.9,0.75,woodM('#4e3a26'),5.45,1.45,-1.55,IN);
  box(0.05,2.5,0.06,M.black,5.45,1.45,-1.15,IN);
  sph(0.05,M.chrome,5.32,1.45,-1.12,IN);sph(0.05,M.chrome,5.58,1.45,-1.12,IN);
@@ -520,15 +520,15 @@ const CAM=[
  [[-6.20,2.10,17.20],[-5.40,1.90,16.30],[-1.70,2.15,-1.20],[-1.60,2.10,-1.10]],
  [[-0.50,2.30,18.90],[0.30,2.10,18.00],[0.00,2.05,-0.60],[0.00,2.00,-0.50]],
  [[-0.50,2.30,18.90],[0.30,2.10,18.00],[0.00,2.05,-0.60],[0.00,2.00,-0.50]],
- [[-3.50,2.20,20.40],[2.50,2.10,19.80],[0.00,2.05,0.40],[3.20,2.05,0.40]],
- [[-1.50,2.10,19.80],[1.50,2.00,19.20],[0.80,2.05,0.40],[2.40,2.05,0.40]],
- [[1.50,2.60,22.40],[2.30,2.40,21.40],[4.60,2.25,-1.20],[4.80,2.20,-1.10]],
+ [[-3.50,2.20,21.70],[2.50,2.10,21.10],[0.00,2.05,0.40],[3.20,2.05,0.40]],
+ [[-1.50,2.10,21.10],[1.50,2.00,20.50],[0.80,2.05,0.40],[2.40,2.05,0.40]],
+ [[2.70,2.60,22.40],[3.50,2.40,21.40],[6.10,2.25,-1.20],[6.30,2.20,-1.10]],
  [[4.60,2.00,19.20],[3.90,1.80,18.40],[1.60,1.95,0.40],[1.60,1.90,0.40]],
- [[2.20,2.20,18.00],[2.90,2.00,17.20],[5.60,2.05,-1.00],[5.70,2.00,-0.90]],
- [[-1.50,2.90,14.30],[-1.00,2.70,13.40],[-2.20,1.80,-0.40],[-2.20,1.75,-0.40]],
- [[0.50,2.70,14.00],[0.20,2.50,13.20],[-1.20,2.20,-0.80],[-1.10,2.15,-0.80]],
- [[1.20,2.60,14.40],[1.50,2.40,13.60],[1.20,2.00,-1.40],[1.30,1.95,-1.40]],
- [[0.20,2.30,12.30],[0.50,2.20,11.60],[0.60,2.05,-0.20],[0.60,2.00,-0.20]],
+ [[2.20,2.20,19.70],[2.90,2.00,18.90],[5.60,2.05,-1.00],[5.70,2.00,-0.90]],
+ [[-1.50,2.90,13.40],[-1.00,2.70,12.50],[-2.20,2.05,-0.40],[-2.20,2.00,-0.40]],
+ [[0.50,2.70,13.10],[0.20,2.50,12.30],[-1.20,2.45,-0.80],[-1.10,2.40,-0.80]],
+ [[1.20,2.60,13.50],[1.50,2.40,12.70],[1.20,2.25,-1.40],[1.30,2.20,-1.40]],
+ [[0.20,2.30,11.40],[0.50,2.20,10.70],[0.60,2.30,-0.20],[0.60,2.25,-0.20]],
  [[-7.00,2.70,19.60],[-5.60,2.40,18.40],[-1.20,2.15,-1.00],[-1.00,2.05,-0.90]]
 ];
 // pose naik motor: dir=+1 hadap kanan, -1 hadap kiri. mx,mz posisi motor.
@@ -649,8 +649,8 @@ window.renderFrame=f=>{
  if(shot===13){const open=ease((u-0.12)/0.38);doorPanel.rotation.y=-open*1.95;
   pose(raka,{pos:[0.15,0,-0.55],rotY:0.5,expr:open>0.5?'shock':'think',headYaw:0.3,
    armL:[[-0.5,1.35,0.4],[-0.62,1.15,0.75]],armR:[[0.52,1.4,0.42],[0.66,1.28,0.8]]});
-  umbrella.visible=true;umbrella.position.set(1.5,2.42,-3.15);umbrella.rotation.set(0.04,0,0.05);
-  canopy={x:1.42,z:-3.15,y:2.47,r:1.14};
+  umbrella.visible=true;umbrella.position.set(1.5,2.02,-3.05);umbrella.rotation.set(0.04,0,0.05);
+  canopy={x:1.42,z:-3.05,y:2.07,r:1.14};
   noteSmall.visible=open>0.4;noteSmall.position.set(1.66,0.92,-3.02);noteSmall.rotation.set(-0.1,0.25,0.12);}
  if(shot===14){doorPanel.rotation.y=-1.85;
   pose(raka,{pos:[0.35,0,0.15],rotY:0.45,expr:'warm',headTilt:0.16,
