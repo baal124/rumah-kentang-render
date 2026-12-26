@@ -1,0 +1,60 @@
+name: Render Payung chunk
+on:
+  workflow_dispatch:
+    inputs:
+      chunks:
+        description: "JSON list of frame specs"
+        required: true
+        default: '["0-9"]'
+      scale:
+        description: "render scale"
+        required: false
+        default: "1"
+      vw:
+        description: "width"
+        required: false
+        default: "1080"
+      vh:
+        description: "height"
+        required: false
+        default: "1920"
+      prefix:
+        description: "artifact prefix"
+        required: false
+        default: "payung"
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        frames: ${{ fromJSON(inputs.chunks) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install playwright + chromium
+        working-directory: payung
+        run: |
+          npm init -y >/dev/null
+          npm i playwright@1.57.0
+          npx playwright install --with-deps chromium
+      - name: Render frames ${{ matrix.frames }}
+        working-directory: payung
+        env:
+          VW: ${{ inputs.vw }}
+          VH: ${{ inputs.vh }}
+          SCALE: ${{ inputs.scale }}
+        run: node render.mjs frames "${{ matrix.frames }}"
+      - name: Verify frames
+        working-directory: payung
+        run: |
+          ls frames | wc -l
+          find frames -size 0 -print -quit | grep . && exit 1 || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.prefix }}-${{ strategy.job-index }}
+          path: payung/frames/*.jpg
+          if-no-files-found: error
