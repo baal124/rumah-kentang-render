@@ -465,6 +465,7 @@ const _rp=new THREE.Plane(),_normal=new THREE.Vector3(),_rwp=new THREE.Vector3()
  _rot=new THREE.Matrix4(),_look=new THREE.Vector3(),_clip=new THREE.Vector4(),_view=new THREE.Vector3(),
  _target=new THREE.Vector3(),_q=new THREE.Vector4(),_vcam=new THREE.PerspectiveCamera();
 function renderReflection(){
+ camera.updateMatrixWorld();reflPlane.updateMatrixWorld();
  _rwp.setFromMatrixPosition(reflPlane.matrixWorld);_cwp.setFromMatrixPosition(camera.matrixWorld);
  _rot.extractRotation(reflPlane.matrixWorld);_normal.set(0,0,1).applyMatrix4(_rot).normalize();
  _view.subVectors(_rwp,_cwp);if(_view.dot(_normal)>0)return;
@@ -472,7 +473,7 @@ function renderReflection(){
  _rot.extractRotation(camera.matrixWorld);_look.set(0,0,-1).applyMatrix4(_rot).add(_cwp);
  _target.subVectors(_rwp,_look).reflect(_normal).negate().add(_rwp);
  _vcam.position.copy(_view);_vcam.up.set(0,1,0).applyMatrix4(_rot).reflect(_normal);
- _vcam.lookAt(_target);_vcam.far=camera.far;_vcam.updateMatrixWorld();_vcam.projectionMatrix.copy(camera.projectionMatrix);
+ _vcam.lookAt(_target);_vcam.far=camera.far;_vcam.updateMatrixWorld(true);_vcam.matrixWorldInverse.copy(_vcam.matrixWorld).invert();_vcam.projectionMatrix.copy(camera.projectionMatrix);
  const tm=reflMat.uniforms.uTexMatrix.value;
  tm.set(0.5,0,0,0.5,0,0.5,0,0.5,0,0,0.5,0.5,0,0,0,1);
  tm.multiply(_vcam.projectionMatrix);tm.multiply(_vcam.matrixWorldInverse);tm.multiply(reflPlane.matrixWorld);
@@ -540,7 +541,7 @@ function riderPose(mx,mz,dir,expr,headYaw=0,footDown=false){
   legR:[[0.34,0.62,0.34],[0.36,0.02,0.24]]});}
 function passengerPose(mx,mz,dir,armMode){
  const rotY=dir>0?Math.PI/2:-Math.PI/2;
- const armL=armMode==='point'?[[-0.52,1.62,0.4],[-0.62,1.95,0.85]]:
+ const armL=armMode==='point'?[[-0.52,1.72,0.4],[-0.72,2.18,0.92]]:
    [[-0.5,1.5,0.45],[-0.34,1.72,0.98]]; // tangan kiri di bahu Raka / nunjuk
  pose(wanita,{pos:[mx-dir*0.88,0.66,mz],rotY,expr:'ghost',headTilt:0.08,
   armL,armR:[[0.52,1.36,0.3],[0.44,1.12,0.42]],
